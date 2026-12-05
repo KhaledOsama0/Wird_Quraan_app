@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
+import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
 import '../../features/quran/presentation/screens/quran_reader_screen.dart';
 import '../../features/quran/presentation/screens/quran_search_screen.dart';
 import '../../features/quran/presentation/screens/quran_tab_screen.dart';
@@ -76,6 +77,8 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.home,
+                  // TODO(task-8): Surface readingBookmark / lastRead resume hook
+                  // linking directly to AppRoutes.mushafLocation(...) or quranReaderLocation(...).
                   builder: (context, state) => const PlaceholderFeatureScreen(
                     title: AppStrings.navHome,
                     subtitle: AppStrings.appTagline,
@@ -147,12 +150,22 @@ abstract final class AppRouter {
                   routes: [
                     GoRoute(
                       path: 'mushaf',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destMushaf,
-                        subtitle: AppStrings.destMushafDesc,
-                        icon: Icons.menu_book_rounded,
-                      ),
+                      builder: (context, state) {
+                        final page = int.tryParse(
+                          state.uri.queryParameters['page'] ?? '',
+                        );
+                        final surah = int.tryParse(
+                          state.uri.queryParameters['surah'] ?? '',
+                        );
+                        final ayah = int.tryParse(
+                          state.uri.queryParameters['ayah'] ?? '',
+                        );
+                        return MushafScreen(
+                          initialPage: page,
+                          focusSurah: surah,
+                          focusAyah: ayah,
+                        );
+                      },
                     ),
                     GoRoute(
                       path: 'reading',

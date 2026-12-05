@@ -176,4 +176,29 @@ abstract final class AppStrings {
       'لم تحفظ آيات بعد. اختر أي آية من قارئ القرآن واضغط «حفظ».';
   static const String openInReader = 'عرض في القارئ';
   static const String removeLabel = 'إزالة';
+
+  // Mushaf page reader (Task 4)
+  static const String mushafHeaderTitle = 'وِرد · المصحف الشريف';
+  static const String mushafIndexTitle = 'فهرس المصحف والانتقال السريع';
+  static const String mushafTabPage = 'صفحة';
+  static const String mushafTabSurah = 'سورة';
+  static const String mushafTabJuz = 'جزء';
+  static const String mushafPrevPage = 'الصفحة السابقة';
+  static const String mushafNextPage = 'الصفحة التالية';
+  static const String mushafGoToBookmark = 'علامتي المحفوظة';
+  static const String mushafBookmarkShort = 'علامتي';
+  static const String mushafNoBookmarkYet = 'لم تحفظ علامة قراءة بعد.';
+  static const String mushafSelectAyahPrompt =
+      'اضغط على أي آية لتحديدها وحفظ العلامة أو عرض التفسير.';
+  static const String mushafFontSettings = 'خط المصحف';
+  static const String mushafFontPreviewSample =
+      'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ';
+  static const String mushafFocusModeOn = 'وضع القراءة الهادئ';
+  static const String mushafFocusModeOff = 'إنهاء الوضع الهادئ';
+  static const String mushafPageInputLabel = 'رقم الصفحة (١ - ٦٠٤)';
+  static const String mushafInvalidPage = 'أدخل رقم صفحة صحيحًا من ١ إلى ٦٠٤.';
+  static const String mushafGoAction = 'انتقل';
+  static const String mushafLoadingPage = 'جارٍ تحميل صفحة المصحف...';
+  static const String mushafJuzLabelPrefix = 'الجزء';
+  static const String mushafPagePrefix = 'صفحة';
 }

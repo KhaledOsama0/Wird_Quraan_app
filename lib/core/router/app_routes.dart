@@ -13,6 +13,15 @@ abstract final class AppRoutes {
 
   // Secondary destinations listed in "المزيد"
   static const String mushaf = '/more/mushaf';
+  static String mushafLocation({int? page, int? surah, int? ayah}) {
+    final params = <String, String>{};
+    if (page != null) params['page'] = '$page';
+    if (surah != null) params['surah'] = '$surah';
+    if (ayah != null) params['ayah'] = '$ayah';
+    if (params.isEmpty) return mushaf;
+    return Uri(path: mushaf, queryParameters: params).toString();
+  }
+
   static const String reading = '/more/reading';
   static const String duas = '/more/duas';
   static const String seerah = '/more/seerah';

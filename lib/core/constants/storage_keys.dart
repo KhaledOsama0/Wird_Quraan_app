@@ -21,4 +21,5 @@ abstract final class StorageKeys {
   static const String bookmark = 'ward_reading_bookmark_v1';
   static const String translation = 'ward_translation_v1';
   static const String showTafsir = 'ward_show_tafsir_v1';
+  static const String mushafLastPage = 'ward_mushaf_last_page_v1';
 }

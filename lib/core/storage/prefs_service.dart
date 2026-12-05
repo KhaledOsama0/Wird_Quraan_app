@@ -194,4 +194,8 @@ class PrefsService {
       _prefs.getDouble(StorageKeys.mushafFont) ?? 27;
   Future<void> setMushafFontSize(double size) =>
       _prefs.setDouble(StorageKeys.mushafFont, size);
+
+  int? getMushafLastPage() => _prefs.getInt(StorageKeys.mushafLastPage);
+  Future<void> setMushafLastPage(int page) =>
+      _prefs.setInt(StorageKeys.mushafLastPage, page.clamp(1, 604));
 }
