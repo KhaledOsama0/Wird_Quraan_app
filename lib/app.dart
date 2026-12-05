@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/constants/app_strings.dart';
+import 'core/di/service_locator.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/ward_theme.dart';
+import 'features/settings/presentation/cubit/settings_cubit.dart';
+import 'features/settings/presentation/cubit/settings_state.dart';
+
+class WardApp extends StatefulWidget {
+  const WardApp({
+    super.key,
+    this.router,
+    this.settingsCubit,
+  });
+
+  final GoRouter? router;
+  final SettingsCubit? settingsCubit;
+
+  @override
+  State<WardApp> createState() => _WardAppState();
+}
+
+class _WardAppState extends State<WardApp> {
+  late final GoRouter _router = widget.router ?? AppRouter.createRouter();
+
+  @override
+  void dispose() {
+    if (widget.router == null) {
+      _router.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = widget.settingsCubit ?? getIt<SettingsCubit>();
+
+    return BlocProvider<SettingsCubit>.value(
+      value: cubit,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, settingsState) {
+          final platformBrightness = MediaQuery.platformBrightnessOf(context);
+          final resolvedBrightness = switch (settingsState.themeMode) {
+            ThemeMode.light => Brightness.light,
+            ThemeMode.dark => Brightness.dark,
+            ThemeMode.system => platformBrightness,
+          };
+
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: WardTheme.systemOverlayStyleFor(resolvedBrightness),
+            child: MaterialApp.router(
+              title: AppStrings.appName,
+              debugShowCheckedModeBanner: false,
+              locale: const Locale('ar'),
+              supportedLocales: const [Locale('ar')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              theme: WardTheme.light,
+              darkTheme: WardTheme.dark,
+              themeMode: settingsState.themeMode,
+              routerConfig: _router,
+              builder: (context, child) {
+                return Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
