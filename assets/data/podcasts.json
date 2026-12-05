@@ -1,0 +1,58 @@
+[
+  {
+    "title": "بودكاست وعي",
+    "tag": "تربوي وإيماني",
+    "desc": "حوارات هادئة تعالج قضايا الإيمان والأخلاق والأسرة وبناء الوعي المسلم المعاصر بأسلوب قريب من الشباب.",
+    "links": [
+      {
+        "label": "يوتيوب الرسمي",
+        "url": "https://www.youtube.com/@Waie"
+      },
+      {
+        "label": "Apple Podcasts",
+        "url": "https://podcasts.apple.com/us/podcast/%D9%88%D8%B9%D9%8A/id1632709232"
+      }
+    ]
+  },
+  {
+    "title": "بودكاست فاهم",
+    "tag": "تزكية وفكر",
+    "desc": "لقاءات معرفية وإيمانية تستضيف متخصصين في العلوم الشرعية والتربوية لرؤية الحياة بمنظور إسلامي متوازن.",
+    "links": [
+      {
+        "label": "Apple Podcasts",
+        "url": "https://podcasts.apple.com/us/podcast/%D9%81%D8%A7%D9%87%D9%85/id1691458925"
+      },
+      {
+        "label": "رابط RSS المباشر",
+        "url": "https://feeds.simplecast.com/amv32V85"
+      }
+    ]
+  },
+  {
+    "title": "السيرة النبوية — د. راغب السرجاني",
+    "tag": "سيرة وتاريخ",
+    "desc": "سلسلة صوتية شاملة ومفصلة لأحداث السيرة النبوية الشريفة مع استخلاص الدروس والسنن التاريخية.",
+    "links": [
+      {
+        "label": "الاستماع على إسلام ويب",
+        "url": "https://audio.islamweb.net/audio/index.php?page=lecview&sid=1277&read=0"
+      },
+      {
+        "label": "البحث في يوتيوب",
+        "url": "https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9+%D8%B1%D8%A7%D8%BA%D8%A8+%D8%A7%D9%84%D8%B3%D8%B1%D8%AC%D8%A7%D9%86%D9%8A"
+      }
+    ]
+  },
+  {
+    "title": "بودكاست إيه المشكلة",
+    "tag": "سلوكي ودعوي",
+    "desc": "سلسلة شبابية تناقش العقبات النفسية والإيمانية اليومية وحلولها العملية من القرآن والسنة.",
+    "links": [
+      {
+        "label": "حلقات يوتيوب",
+        "url": "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D8%A7%D9%8A%D9%87+%D8%A7%D9%84%D9%85%D8%B4%D9%83%D9%84%D8%A9"
+      }
+    ]
+  }
+]

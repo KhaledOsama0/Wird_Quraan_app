@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
@@ -215,6 +216,11 @@ abstract final class AppRouter {
           GoRoute(
             path: AppRoutes.designGallery,
             builder: (context, state) => const DesignGalleryScreen(),
+          ),
+        if (kDebugMode)
+          GoRoute(
+            path: AppRoutes.debugData,
+            builder: (context, state) => const DebugDataScreen(),
           ),
       ],
     );

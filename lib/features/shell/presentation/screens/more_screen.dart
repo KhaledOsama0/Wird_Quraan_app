@@ -100,13 +100,20 @@ class MoreScreen extends StatelessWidget {
 
     final allItems = [
       ..._items,
-      if (kDebugMode)
+      if (kDebugMode) ...[
         const _MoreItem(
           title: AppStrings.openDesignGallery,
           subtitle: AppStrings.openDesignGalleryDesc,
           icon: Icons.palette_outlined,
           route: AppRoutes.designGallery,
         ),
+        const _MoreItem(
+          title: AppStrings.debugDataTitle,
+          subtitle: AppStrings.debugDataDesc,
+          icon: Icons.storage_rounded,
+          route: AppRoutes.debugData,
+        ),
+      ],
     ];
 
     return Scaffold(

@@ -78,6 +78,15 @@ abstract final class AppStrings {
 
   // Design gallery
   static const String designGalleryTitle = 'معرض نظام التصميم';
+  // Temporary Task 2 debug screen strings
+  static const String debugDataTitle = 'اختبار طبقة البيانات والكاش';
+  static const String debugDataDesc =
+      'شاشة مؤقتة لاختبار جلب السور والمصحف والتفسير والتوقيتات والعمل دون إنترنت';
+  static const String debugDataFetchAll = 'جلب وتحديث البيانات';
+  static const String debugDataClearCache = 'مسح الكاش';
+  static const String debugDataCacheCleared = 'تم مسح الكاش المحلي.';
+  static const String debugDataFromCache = 'من الكاش المحلي';
+  static const String debugDataFromNetwork = 'من الشبكة';
   static const String galleryColorsTitle = 'لوحة الألوان';
   static const String galleryMushafTitle = 'نموذج صفحة المصحف';
   static const String galleryTypographyTitle = 'سُلّم الخطوط';

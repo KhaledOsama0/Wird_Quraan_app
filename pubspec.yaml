@@ -44,6 +44,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/ward-icon-512.png
+    - assets/data/
   fonts:
     - family: Cairo
       fonts:
