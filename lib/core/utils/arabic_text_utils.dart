@@ -6,7 +6,7 @@ abstract final class ArabicTextUtils {
   static final RegExp _diacritics = RegExp(r'[\u064B-\u065F\u0670]');
   static final RegExp _arabicIndic = RegExp(r'[٠-٩]');
   static final RegExp _leadingBismillah = RegExp(
-    r'^\s*بِسْمِ\s+[ٱا]للَّهِ\s+[ٱا]لرَّحْمَٰ?نِ\s+[ٱا]لرَّحِيمِ\s*',
+    r'^\s*بِس[ْۡ]مِ\s+[ٱا]للَّهِ\s+[ٱا]لرَّح[ْۡ]مَـ?ٰ?نِ\s+[ٱا]لرَّحِ[يی]مِ\s*',
     unicode: true,
   );
 

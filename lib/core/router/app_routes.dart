@@ -2,6 +2,11 @@
 abstract final class AppRoutes {
   static const String home = '/';
   static const String quran = '/quran';
+  static const String quranSearch = '/quran/search';
+  static const String quranReader = '/quran/reader/:surah';
+  static String quranReaderLocation(int surah, {int? ayah}) => ayah != null
+      ? '/quran/reader/$surah?ayah=$ayah'
+      : '/quran/reader/$surah';
   static const String azkar = '/azkar';
   static const String prayer = '/prayer';
   static const String more = '/more';

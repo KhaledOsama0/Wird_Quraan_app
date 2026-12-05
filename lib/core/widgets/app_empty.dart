@@ -26,7 +26,7 @@ class AppEmpty extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
         child: ConstrainedBox(
           constraints: const BoxConstraints(

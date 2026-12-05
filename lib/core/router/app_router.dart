@@ -4,11 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
+import '../../features/quran/presentation/screens/quran_reader_screen.dart';
+import '../../features/quran/presentation/screens/quran_search_screen.dart';
+import '../../features/quran/presentation/screens/quran_tab_screen.dart';
+import '../../features/quran/presentation/screens/saved_ayahs_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
 import '../../features/shell/presentation/screens/placeholder_feature_screen.dart';
 import '../constants/app_strings.dart';
+import '../di/service_locator.dart';
 import '../responsive/adaptive_scaffold.dart';
+import '../storage/prefs_service.dart';
 import 'app_routes.dart';
 
 /// Top-level adaptive router using [StatefulShellRoute.indexedStack].
@@ -83,11 +89,29 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.quran,
-                  builder: (context, state) => const PlaceholderFeatureScreen(
-                    title: AppStrings.navQuran,
-                    subtitle: AppStrings.destReadingDesc,
-                    icon: Icons.menu_book_rounded,
-                  ),
+                  builder: (context, state) => const QuranTabScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'search',
+                      builder: (context, state) => const QuranSearchScreen(),
+                    ),
+                    GoRoute(
+                      path: 'reader/:surah',
+                      builder: (context, state) {
+                        final surah = int.tryParse(
+                              state.pathParameters['surah'] ?? '',
+                            ) ??
+                            1;
+                        final ayah = int.tryParse(
+                          state.uri.queryParameters['ayah'] ?? '',
+                        );
+                        return QuranReaderScreen(
+                          surahNumber: surah,
+                          targetAyah: ayah,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -132,12 +156,15 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'reading',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destReading,
-                        subtitle: AppStrings.destReadingDesc,
-                        icon: Icons.chrome_reader_mode_rounded,
-                      ),
+                      builder: (context, state) {
+                        final lastRead = getIt.isRegistered<PrefsService>()
+                            ? getIt<PrefsService>().getLastRead()
+                            : null;
+                        return QuranReaderScreen(
+                          surahNumber: lastRead?.surah ?? 1,
+                          targetAyah: lastRead?.ayah,
+                        );
+                      },
                     ),
                     GoRoute(
                       path: 'duas',
@@ -195,12 +222,7 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'saved',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destSaved,
-                        subtitle: AppStrings.destSavedDesc,
-                        icon: Icons.bookmarks_rounded,
-                      ),
+                      builder: (context, state) => const SavedAyahsScreen(),
                     ),
                     GoRoute(
                       path: 'settings',

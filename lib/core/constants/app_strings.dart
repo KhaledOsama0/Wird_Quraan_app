@@ -99,4 +99,81 @@ abstract final class AppStrings {
   static const String gallerySampleSnackBar = 'رسالة تنبيه بتصميم وِرد';
   static const String galleryShowSheet = 'عرض نافذة متجاوبة';
   static const String galleryShowSnackBar = 'عرض تنبيه';
+
+  // Quran index & reader (Task 3)
+  static const String quranSubtitle =
+      'اختر سورتك، ابحث في الآيات، واقرأ بتدبّر مع التفسير والترجمة.';
+  static const String searchSurahHint = 'ابحث عن سورة...';
+  static const String filterAllSurahs = 'كل السور';
+  static const String filterMeccan = 'مكية';
+  static const String filterMedinan = 'مدنية';
+  static const String filterFavorites = 'المفضلة ♥';
+  static const String loadingSurahs = 'جارٍ تحميل فهرس السور...';
+  static const String noMatchingSurah = 'لم نعثر على سورة بهذا الاسم.';
+  static const String noFavoriteSurahs = 'لم تضف سورًا للمفضلة بعد.';
+  static const String addedToFavorites = 'أُضيفت السورة للمفضلة.';
+  static const String removedFromFavorites = 'أُزيلت السورة من المفضلة.';
+  static const String toggleFavoriteSemantic = 'تبديل مفضلة السورة';
+  static const String openSurahSemantic = 'فتح السورة في القارئ';
+  static const String savedBookmarkBadge = 'علامتك المحفوظة';
+  static const String lastReadBadge = 'آخر موضع قراءة';
+  static const String resumeReading = 'استكمل القراءة';
+  static const String searchQuranCta = 'ابحث في نص القرآن';
+  static const String searchQuranHint =
+      'ابحث عن كلمة أو عبارة في القرآن كله...';
+  static const String searchButton = 'بحث';
+  static const String searchMinChars = 'اكتب حرفين على الأقل للبحث.';
+  static const String searchingQuran = 'جارٍ البحث في القرآن الكريم...';
+  static const String searchNoResults = 'لم نعثر على نتائج مطابقة.';
+  static const String searchIdleMessage =
+      'اكتب كلمة أو جزءًا من آية للبحث في المصحف الشريف.';
+
+  // Reader
+  static const String readerSectionLabel = 'اقرأ بتدبّر';
+  static const String loadingSurahText = 'جارٍ تحميل آيات السورة...';
+  static const String bismillahText = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+  static const String previousSurah = 'السورة السابقة';
+  static const String nextSurah = 'السورة التالية';
+  static const String readerSettings = 'إعدادات القراءة';
+  static const String showTafsirToggle =
+      'إظهار التفسير الميسّر عند اختيار الآية';
+  static const String translationLabel = 'ترجمة المعاني';
+  static const String translationNone = 'بدون ترجمة';
+  static const String translationEnSahih = 'English — Sahih International';
+  static const String translationFrHamidullah = 'Français — Hamidullah';
+  static const String translationLoadFailed =
+      'تعذّر تحميل الترجمة الآن؛ سيظهر النص العربي.';
+  static const String saveBookmark = 'حفظ موضع القراءة';
+  static const String copySurah = 'نسخ السورة';
+  static const String listenSurahDisabled = 'استمع إلى السورة (قريبًا)';
+  static const String listenSurahSoonNote =
+      'سيتم تفعيل مشغل التلاوة في المرحلة القادمة.';
+  static const String readerFooterHint =
+      'اضغط على أي آية لعرض خياراتها (التفسير، الحفظ، النسخ، والمشاركة).';
+
+  // Ayah action bar & tafsir
+  static const String ayahActionTafsir = 'تفسير الآية';
+  static const String ayahActionSave = 'حفظ';
+  static const String ayahActionSaved = 'محفوظة';
+  static const String ayahActionCopy = 'نسخ';
+  static const String ayahActionShare = 'مشاركة';
+  static const String ayahActionBookmark = 'وضع علامة';
+  static const String copiedToast = 'تم النسخ.';
+  static const String ayahSavedToast = 'حُفظت الآية في آياتك المحفوظة.';
+  static const String ayahRemovedToast = 'أزيلت الآية من المحفوظات.';
+  static const String bookmarkSavedPrefix = 'تم حفظ موضعك';
+  static const String noAyahsToCopy = 'لا توجد آيات محملة للنسخ.';
+  static const String loadingTafsir = 'جارٍ تحميل التفسير الميسّر...';
+  static const String tafsirSourceNote =
+      'التفسير الميسّر — مصدر البيانات: مشروع القرآن الكريم الرقمي (AlQuran Cloud).';
+  static const String shareAyahSubject = 'آية من القرآن الكريم';
+
+  // Saved ayahs
+  static const String savedAyahsTitle = 'آياتي المحفوظة';
+  static const String savedAyahsSubtitle =
+      'الآيات التي أضفتها إلى المفضلة؛ اضغط على أي آية للانتقال إليها في القارئ.';
+  static const String savedAyahsEmpty =
+      'لم تحفظ آيات بعد. اختر أي آية من قارئ القرآن واضغط «حفظ».';
+  static const String openInReader = 'عرض في القارئ';
+  static const String removeLabel = 'إزالة';
 }

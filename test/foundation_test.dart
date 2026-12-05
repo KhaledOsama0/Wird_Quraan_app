@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran/app.dart';
 import 'package:quran/core/constants/app_strings.dart';
 import 'package:quran/core/constants/storage_keys.dart';
+import 'package:quran/core/di/service_locator.dart';
 import 'package:quran/core/router/app_router.dart';
 import 'package:quran/core/router/app_routes.dart';
 import 'package:quran/core/utils/arabic_numbers.dart';
@@ -52,9 +53,7 @@ void main() {
 
   group('Adaptive navigation across window sizes', () {
     Future<void> pumpAppAtSize(WidgetTester tester, Size size) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final cubit = SettingsCubit(SharedPrefsSettingsRepository(prefs));
+      await registerTestServiceLocator();
       final router = AppRouter.createRouter();
 
       tester.view.devicePixelRatio = 1.0;
@@ -64,9 +63,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      await tester.pumpWidget(
-        WardApp(router: router, settingsCubit: cubit),
-      );
+      await tester.pumpWidget(WardApp(router: router));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -94,9 +91,7 @@ void main() {
 
   group('Every route opens cleanly', () {
     testWidgets('primary tabs and all 10 More routes open', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final cubit = SettingsCubit(SharedPrefsSettingsRepository(prefs));
+      await registerTestServiceLocator();
       final router = AppRouter.createRouter();
 
       tester.view.devicePixelRatio = 1.0;
@@ -106,7 +101,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      await tester.pumpWidget(WardApp(router: router, settingsCubit: cubit));
+      await tester.pumpWidget(WardApp(router: router));
       await tester.pump();
 
       final routesAndTitles = <(String, String)>[
@@ -116,24 +111,25 @@ void main() {
         (AppRoutes.prayer, AppStrings.navPrayer),
         (AppRoutes.more, AppStrings.navMore),
         (AppRoutes.mushaf, AppStrings.destMushaf),
-        (AppRoutes.reading, AppStrings.destReading),
+        (AppRoutes.reading, 'سُورَةُ ٱلْفَاتِحَةِ'),
         (AppRoutes.duas, AppStrings.destDuas),
         (AppRoutes.seerah, AppStrings.destSeerah),
         (AppRoutes.podcasts, AppStrings.destPodcasts),
         (AppRoutes.tasbeeh, AppStrings.destTasbeeh),
         (AppRoutes.khatma, AppStrings.destKhatma),
         (AppRoutes.stats, AppStrings.destStats),
-        (AppRoutes.saved, AppStrings.destSaved),
+        (AppRoutes.saved, AppStrings.savedAyahsTitle),
         (AppRoutes.settings, AppStrings.destSettings),
         (AppRoutes.designGallery, AppStrings.designGalleryTitle),
       ];
 
+      expect(getIt.isRegistered<SettingsCubit>(), isTrue);
       for (final (route, title) in routesAndTitles) {
         router.go(route);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
         expect(tester.takeException(), isNull, reason: 'Failed on route $route');
-        expect(find.text(title), findsWidgets);
+        expect(find.text(title), findsWidgets, reason: 'Missing title on $route');
       }
     });
   });

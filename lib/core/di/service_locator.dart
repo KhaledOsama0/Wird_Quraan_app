@@ -9,6 +9,8 @@ import '../../features/quran/data/repositories/timings_repository_impl.dart';
 import '../../features/quran/domain/repositories/quran_repository.dart';
 import '../../features/quran/domain/repositories/tafsir_repository.dart';
 import '../../features/quran/domain/repositories/timings_repository.dart';
+import '../../features/quran/presentation/cubit/saved_ayahs_cubit.dart';
+import '../../features/quran/presentation/cubit/surah_index_cubit.dart';
 import '../../features/settings/data/shared_prefs_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -67,6 +69,16 @@ Future<void> setupServiceLocator({
 
   getIt.registerLazySingleton<SettingsCubit>(
     () => SettingsCubit(getIt<SettingsRepository>()),
+  );
+
+  getIt.registerLazySingleton<SurahIndexCubit>(
+    () => SurahIndexCubit(
+      quranRepository: getIt<QuranRepository>(),
+      prefsService: getIt<PrefsService>(),
+    )..load(),
+  );
+  getIt.registerLazySingleton<SavedAyahsCubit>(
+    () => SavedAyahsCubit(prefsService: getIt<PrefsService>()),
   );
 
   // TODO(task-5): Register audio service / reciter playback controller.

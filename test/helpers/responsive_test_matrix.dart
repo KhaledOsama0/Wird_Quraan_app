@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran/app.dart';
+import 'package:quran/core/di/service_locator.dart';
 import 'package:quran/core/router/app_router.dart';
+import 'package:quran/core/storage/prefs_service.dart';
 import 'package:quran/core/theme/ward_theme.dart';
+import 'package:quran/core/utils/result.dart';
+import 'package:quran/features/quran/domain/models/ayah.dart';
+import 'package:quran/features/quran/domain/models/mushaf_page.dart';
+import 'package:quran/features/quran/domain/models/surah.dart';
+import 'package:quran/features/quran/domain/repositories/quran_repository.dart';
+import 'package:quran/features/quran/domain/repositories/tafsir_repository.dart';
+import 'package:quran/features/quran/presentation/cubit/saved_ayahs_cubit.dart';
+import 'package:quran/features/quran/presentation/cubit/surah_index_cubit.dart';
 import 'package:quran/features/settings/data/shared_prefs_settings_repository.dart';
 import 'package:quran/features/settings/presentation/cubit/settings_cubit.dart';
 
@@ -25,6 +36,124 @@ const List<double> kMatrixTextScales = [1.0, 1.3, 2.0];
 
 /// Required theme modes.
 const List<ThemeMode> kMatrixThemeModes = [ThemeMode.light, ThemeMode.dark];
+
+class TestFakeQuranRepository implements QuranRepository {
+  static final List<Surah> sampleSurahs = List.generate(
+    114,
+    (i) => Surah(
+      number: i + 1,
+      name: i == 0
+          ? 'سُورَةُ ٱلْفَاتِحَةِ'
+          : (i == 1 ? 'سُورَةُ البَقَرَةِ' : 'سورة ${i + 1}'),
+      englishName: i == 0 ? 'Al-Faatiha' : 'Surah ${i + 1}',
+      englishNameTranslation: 'Surah ${i + 1}',
+      numberOfAyahs: i == 1 ? 286 : 7,
+      revelationType: i == 1 ? 'Medinan' : 'Meccan',
+    ),
+  );
+
+  @override
+  Future<Result<List<Surah>>> getSurahList() async => Success(sampleSurahs);
+
+  @override
+  Future<Result<SurahDetail>> getSurah(
+    int surahNumber, {
+    String? edition,
+  }) async {
+    final surah = sampleSurahs[(surahNumber - 1).clamp(0, 113)];
+    return Success(
+      SurahDetail(
+        surah: surah,
+        editionIdentifier: edition,
+        ayahs: List.generate(
+          surah.numberOfAyahs.clamp(1, 12),
+          (i) => Ayah(
+            number: i + 1,
+            numberInSurah: i + 1,
+            text: edition != null
+                ? 'Translation of ayah ${i + 1}'
+                : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ آية تجريبية ${i + 1}',
+            juz: 1,
+            page: 1,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<MushafPage>> getMushafPage(int pageNumber) async => Success(
+        MushafPage(
+          pageNumber: pageNumber,
+          ayahs: const [
+            Ayah(
+              number: 1,
+              numberInSurah: 1,
+              text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+              juz: 1,
+              page: 1,
+              surahNumber: 1,
+              surahName: 'سُورَةُ ٱلْفَاتِحَةِ',
+            ),
+          ],
+        ),
+      );
+
+  @override
+  Future<Result<List<QuranSearchMatch>>> searchQuran(String query) async =>
+      const Success([
+        QuranSearchMatch(
+          number: 153,
+          numberInSurah: 153,
+          text: 'يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ',
+          surahNumber: 2,
+          surahName: 'سُورَةُ البَقَرَةِ',
+        ),
+      ]);
+}
+
+class TestFakeTafsirRepository implements TafsirRepository {
+  @override
+  Future<Result<TafsirEntry>> getAyahTafsir(
+    int surahNumber,
+    int ayahNumber,
+  ) async =>
+      Success(
+        TafsirEntry(
+          surahNumber: surahNumber,
+          ayahNumber: ayahNumber,
+          text: 'تفسير ميسر تجريبي للآية.',
+        ),
+      );
+}
+
+/// Registers lightweight fake repositories and cubits in [getIt] for widget tests.
+Future<PrefsService> registerTestServiceLocator({
+  Map<String, Object> initialPrefs = const {},
+}) async {
+  await getIt.reset();
+  SharedPreferences.setMockInitialValues(initialPrefs);
+  final prefs = await SharedPreferences.getInstance();
+  final prefsService = PrefsService(prefs);
+
+  getIt.registerSingleton<SharedPreferences>(prefs);
+  getIt.registerSingleton<PrefsService>(prefsService);
+  getIt.registerSingleton<QuranRepository>(TestFakeQuranRepository());
+  getIt.registerSingleton<TafsirRepository>(TestFakeTafsirRepository());
+  getIt.registerSingleton<SettingsCubit>(
+    SettingsCubit(SharedPrefsSettingsRepository(prefs)),
+  );
+  getIt.registerSingleton<SurahIndexCubit>(
+    SurahIndexCubit(
+      quranRepository: getIt<QuranRepository>(),
+      prefsService: prefsService,
+    )..load(),
+  );
+  getIt.registerSingleton<SavedAyahsCubit>(
+    SavedAyahsCubit(prefsService: prefsService),
+  );
+  return prefsService;
+}
 
 /// Pumps [buildWidget] across the full 7 sizes × 3 text scales × 2 themes matrix
 /// and fails if any RenderFlex overflow or uncaught exception occurs.
@@ -85,20 +214,21 @@ Future<void> expectNoOverflowAcrossMatrix(
 Future<void> expectRouteCleanAcrossMatrix(
   WidgetTester tester, {
   required String initialRoute,
+  Future<void> Function(PrefsService prefs)? seedPrefs,
 }) async {
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = await registerTestServiceLocator();
+  if (seedPrefs != null) {
+    await seedPrefs(prefs);
+    getIt<SavedAyahsCubit>().reload();
+    getIt<SurahIndexCubit>().refreshPrefs();
+  }
 
   await expectNoOverflowAcrossMatrix(
     tester,
     buildWidget: (themeMode) {
-      final repo = SharedPrefsSettingsRepository(prefs);
-      final cubit = SettingsCubit(repo)..setThemeMode(themeMode);
+      getIt<SettingsCubit>().setThemeMode(themeMode);
       final router = AppRouter.createRouter(initialLocation: initialRoute);
-      return WardApp(
-        router: router,
-        settingsCubit: cubit,
-      );
+      return WardApp(router: router);
     },
   );
 }
@@ -107,8 +237,26 @@ Future<void> expectRouteCleanAcrossMatrix(
 Widget wrapWithWardTheme({
   required Widget child,
   required ThemeMode themeMode,
+  SettingsCubit? settingsCubit,
+  SurahIndexCubit? surahIndexCubit,
+  SavedAyahsCubit? savedAyahsCubit,
 }) {
-  return MaterialApp(
+  final providers = <BlocProvider>[
+    if (settingsCubit != null)
+      BlocProvider<SettingsCubit>.value(value: settingsCubit)
+    else if (getIt.isRegistered<SettingsCubit>())
+      BlocProvider<SettingsCubit>.value(value: getIt<SettingsCubit>()),
+    if (surahIndexCubit != null)
+      BlocProvider<SurahIndexCubit>.value(value: surahIndexCubit)
+    else if (getIt.isRegistered<SurahIndexCubit>())
+      BlocProvider<SurahIndexCubit>.value(value: getIt<SurahIndexCubit>()),
+    if (savedAyahsCubit != null)
+      BlocProvider<SavedAyahsCubit>.value(value: savedAyahsCubit)
+    else if (getIt.isRegistered<SavedAyahsCubit>())
+      BlocProvider<SavedAyahsCubit>.value(value: getIt<SavedAyahsCubit>()),
+  ];
+
+  final app = MaterialApp(
     debugShowCheckedModeBanner: false,
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],
@@ -126,4 +274,7 @@ Widget wrapWithWardTheme({
     ),
     home: child,
   );
+
+  if (providers.isEmpty) return app;
+  return MultiBlocProvider(providers: providers, child: app);
 }

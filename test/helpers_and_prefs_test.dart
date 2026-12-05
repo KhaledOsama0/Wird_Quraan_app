@@ -35,9 +35,15 @@ void main() {
         () {
       const ayah1WithBismillah =
           'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ';
+      const uthmaniAyah1WithBismillah =
+          'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ الۤمۤ';
       expect(
         ArabicTextUtils.stripLeadingBismillah(ayah1WithBismillah, 2, 1),
         'الٓمٓ',
+      );
+      expect(
+        ArabicTextUtils.stripLeadingBismillah(uthmaniAyah1WithBismillah, 2, 1),
+        'الۤمۤ',
       );
       expect(
         ArabicTextUtils.stripLeadingBismillah(ayah1WithBismillah, 1, 1),
