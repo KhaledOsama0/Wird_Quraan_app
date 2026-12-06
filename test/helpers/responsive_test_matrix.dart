@@ -24,6 +24,10 @@ import 'package:quran/features/azkar/presentation/cubit/azkar_cubit.dart';
 import 'package:quran/features/duas/presentation/cubit/duas_cubit.dart';
 import 'package:quran/features/home/presentation/cubit/home_cubit.dart';
 import 'package:quran/features/khatma/presentation/cubit/khatma_cubit.dart';
+import 'package:quran/features/podcasts/domain/models/radio_station.dart';
+import 'package:quran/features/podcasts/domain/repositories/radio_repository.dart';
+import 'package:quran/features/podcasts/presentation/cubit/podcasts_radio_cubit.dart';
+import 'package:quran/features/seerah/presentation/cubit/seerah_cubit.dart';
 import 'package:quran/features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import 'package:quran/features/prayer/data/local/adhan_local_calculator.dart';
 import 'package:quran/features/prayer/data/services/adhan_preview_player.dart';
@@ -194,6 +198,10 @@ class TestFakeAudioEngine implements WardAudioEngine {
   AudioEngineSnapshot _snapshot = const AudioEngineSnapshot();
   final List<String> loadedUrls = [];
   final List<bool> loadedLocalFlags = [];
+  final List<String> loadedTitles = [];
+  final List<String> loadedArtists = [];
+  final List<String> loadedChannels = [];
+  final List<bool> loadedLiveFlags = [];
   final List<Duration> soughtPositions = [];
   Future<void> Function()? onSkipToNextCb;
   Future<void> Function()? onSkipToPreviousCb;
@@ -234,16 +242,23 @@ class TestFakeAudioEngine implements WardAudioEngine {
     required bool isLocalFile,
     Duration initialPosition = Duration.zero,
     bool autoplay = false,
+    String focusChannel = 'quran',
+    bool isLiveStream = false,
   }) async {
     loadedUrls.add(urlOrPath);
     loadedLocalFlags.add(isLocalFile);
+    loadedTitles.add(title);
+    loadedArtists.add(artist);
+    loadedChannels.add(focusChannel);
+    loadedLiveFlags.add(isLiveStream);
     pushSnapshot(
       _snapshot.copyWith(
         sourceId: sourceId,
-        position: initialPosition,
+        position: isLiveStream ? Duration.zero : initialPosition,
         status: AudioEngineStatus.ready,
         playing: autoplay,
-        duration: const Duration(seconds: 60),
+        duration: isLiveStream ? null : const Duration(seconds: 60),
+        clearDuration: isLiveStream,
       ),
     );
   }
@@ -342,6 +357,7 @@ Future<PrefsService> registerTestServiceLocator({
       quranRepository: getIt<QuranRepository>(),
       downloadsRepository: getIt<AudioDownloadsRepository>(),
       prefsService: prefsService,
+      focusCoordinator: getIt<AudioFocusCoordinator>(),
     ),
   );
   getIt.registerSingleton<PrayerRepository>(TestFakePrayerRepository());
@@ -387,7 +403,54 @@ Future<PrefsService> registerTestServiceLocator({
       prefsService: prefsService,
     )..init(),
   );
+  getIt.registerSingleton<RadioRepository>(TestFakeRadioRepository());
+  getIt.registerSingleton<SeerahCubit>(
+    SeerahCubit(staticDataLoader: getIt<StaticDataLoader>()),
+  );
+  getIt.registerSingleton<PodcastsRadioCubit>(
+    PodcastsRadioCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      radioRepository: getIt<RadioRepository>(),
+      engine: getIt<WardAudioEngine>(),
+      focusCoordinator: getIt<AudioFocusCoordinator>(),
+    ),
+  );
   return prefsService;
+}
+
+class TestFakeRadioRepository implements RadioRepository {
+  bool shouldFail = false;
+
+  static const List<RadioStation> sampleStations = [
+    RadioStation(
+      id: 21114,
+      name: 'في ظلال السيرة النبوية',
+      url: 'https://backup.qurango.net/radio/fi_zilal_alsiyra',
+    ),
+    RadioStation(
+      id: 1,
+      name: 'إذاعة القرآن الكريم - مكة',
+      url: 'https://backup.qurango.net/radio/tarateel',
+    ),
+    RadioStation(
+      id: 2,
+      name: 'إذاعة مشاري العفاسي',
+      url: 'https://backup.qurango.net/radio/mishary_alafasi',
+    ),
+  ];
+
+  @override
+  Future<Result<List<RadioStation>>> getRadios({
+    bool forceRefresh = false,
+  }) async {
+    if (shouldFail) {
+      return const Failure<List<RadioStation>>(
+        'تعذر تحميل الإذاعات المباشرة حاليًا؛ يمكنك متابعة البودكاست أدناه.',
+        isOffline: true,
+      );
+    }
+    return const Success(sampleStations);
+  }
 }
 
 class TestFakePrayerRepository implements PrayerRepository {

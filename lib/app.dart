@@ -12,9 +12,11 @@ import 'features/audio/presentation/cubit/audio_cubit.dart';
 import 'features/azkar/presentation/cubit/azkar_cubit.dart';
 import 'features/home/presentation/cubit/home_cubit.dart';
 import 'features/khatma/presentation/cubit/khatma_cubit.dart';
+import 'features/podcasts/presentation/cubit/podcasts_radio_cubit.dart';
 import 'features/prayer/presentation/cubit/prayer_cubit.dart';
 import 'features/quran/presentation/cubit/saved_ayahs_cubit.dart';
 import 'features/quran/presentation/cubit/surah_index_cubit.dart';
+import 'features/seerah/presentation/cubit/seerah_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
 import 'features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
@@ -32,6 +34,8 @@ class WardApp extends StatefulWidget {
     this.tasbeehCubit,
     this.khatmaCubit,
     this.homeCubit,
+    this.seerahCubit,
+    this.podcastsRadioCubit,
   });
 
   final GoRouter? router;
@@ -44,6 +48,8 @@ class WardApp extends StatefulWidget {
   final TasbeehCubit? tasbeehCubit;
   final KhatmaCubit? khatmaCubit;
   final HomeCubit? homeCubit;
+  final SeerahCubit? seerahCubit;
+  final PodcastsRadioCubit? podcastsRadioCubit;
 
   @override
   State<WardApp> createState() => _WardAppState();
@@ -73,6 +79,9 @@ class _WardAppState extends State<WardApp> {
     final tasbeehCubit = widget.tasbeehCubit ?? getIt<TasbeehCubit>();
     final khatmaCubit = widget.khatmaCubit ?? getIt<KhatmaCubit>();
     final homeCubit = widget.homeCubit ?? getIt<HomeCubit>();
+    final seerahCubit = widget.seerahCubit ?? getIt<SeerahCubit>();
+    final podcastsRadioCubit =
+        widget.podcastsRadioCubit ?? getIt<PodcastsRadioCubit>();
 
     return MultiBlocProvider(
       providers: [
@@ -85,6 +94,8 @@ class _WardAppState extends State<WardApp> {
         BlocProvider<TasbeehCubit>.value(value: tasbeehCubit),
         BlocProvider<KhatmaCubit>.value(value: khatmaCubit),
         BlocProvider<HomeCubit>.value(value: homeCubit),
+        BlocProvider<SeerahCubit>.value(value: seerahCubit),
+        BlocProvider<PodcastsRadioCubit>.value(value: podcastsRadioCubit),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, settingsState) {

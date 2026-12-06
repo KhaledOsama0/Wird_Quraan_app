@@ -25,6 +25,9 @@ abstract final class AppRoutes {
   static const String reading = '/more/reading';
   static const String duas = '/more/duas';
   static const String seerah = '/more/seerah';
+  static const String seerahDetail = '/more/seerah/:eventId';
+  static String seerahDetailLocation(String eventId) =>
+      '/more/seerah/${Uri.encodeComponent(eventId)}';
   static const String podcasts = '/more/podcasts';
   static const String tasbeeh = '/more/tasbeeh';
   static const String khatma = '/more/khatma';

@@ -495,4 +495,46 @@ abstract final class AppStrings {
   static const String privacyLocationBody =
       'لا يُطلب إذن الموقع تلقائيًا أبدًا؛ بل عند ضغطك على زر تحديد الموقع للقبلة أو المواقيت فقط. وتُجدول تنبيهات الأذان محليًا على جهازك.';
   static const String privacySourcesHeading = '٣. المصادر الشرعية والتقنية المعتمدة';
+
+  // Seerah, Podcasts & Radios (Task 9)
+  static const String seerahHeroLabel = 'خير البشر ﷺ';
+  static const String seerahPageTitle = 'السيرة النبوية المختصرة';
+  static const String seerahPageSubtitle =
+      'محطات مضيئة من حياة النبي محمد ﷺ منذ المولد إلى الوفاة، مع العِبر والدروس العملية.';
+  static const String seerahFilterAll = 'كل المراحل';
+  static const String seerahEraMakkah = 'العهد المكي';
+  static const String seerahEraMadinah = 'بناء الدولة بالمدينة';
+  static const String seerahEraConquests = 'الغزوات والفتح';
+  static const String seerahLessonsTitle = 'أبرز الدروس المستفادة';
+  static const String seerahSourceNote =
+      'مرجع مختصر: كتب السيرة النبوية الموثوقة (الرحيق المختوم وصحيح السيرة).';
+  static const String seerahPrevEvent = 'المحطة السابقة';
+  static const String seerahNextEvent = 'المحطة التالية';
+  static const String seerahOpenDetailsHint = 'اقرأ التفاصيل والدروس ←';
+  static const String seerahEmptyMsg = 'لا توجد محطات في هذه المرحلة.';
+
+  static const String podcastsHeroLabel = 'غذاء الروح والعقل';
+  static const String podcastsPageTitle = 'البودكاست الديني والإذاعات المباشرة';
+  static const String podcastsPageSubtitle =
+      'استمع مباشرةً لإذاعات القرآن الكريم والسيرة النبوية، أو تصفّح أبرز البودكاستات الدينية الموثوقة.';
+  static const String podcastsRecommendedHeading = 'بودكاست وسلاسل دينية موصى بها';
+
+  static const String radioLiveLabel = 'بث صوتي مباشر · MP3Quran';
+  static const String radioDefaultTitle = 'اختر إذاعة إسلامية للاستماع المباشر';
+  static const String radioDefaultPrompt =
+      'اضغط على أي إذاعة أدناه لبدء الاستماع المباشر.';
+  static const String radioLoadingStations = 'جارٍ تحميل الإذاعات الإسلامية...';
+  static const String radioStationsError =
+      'تعذر تحميل الإذاعات المباشرة حاليًا؛ يمكنك متابعة البودكاست أدناه.';
+  static const String radioRetryBtn = 'إعادة المحاولة';
+  static const String radioPlayBtn = '▶ تشغيل الإذاعة';
+  static const String radioPauseBtn = '⏸ إيقاف مؤقت';
+  static const String radioStopBtn = 'إيقاف';
+  static const String radioLiveBadge = 'بث مباشر ▶';
+  static const String radioPlayingBadge = 'يعمل الآن';
+  static const String radioStreamError =
+      'تعذر تشغيل البث المباشر حاليًا؛ جرّب إذاعة أخرى أو تحقق من الاتصال.';
+  static const String radioResumeError = 'تعذر استئناف البث الآن.';
+  static const String radioStoppedStatus = 'تم إيقاف البث المباشر.';
+  static const String radioBroadcastAlbum = 'وِرد · الإذاعات الإسلامية';
 }

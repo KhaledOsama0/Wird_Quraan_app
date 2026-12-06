@@ -30,6 +30,8 @@ class WardAudioHandler extends BaseAudioHandler
   bool _wasPlayingBeforeInterruption = false;
   double _userVolume = 1.0;
   int _loadToken = 0;
+  String _activeFocusChannel = 'quran';
+  bool _isLiveStream = false;
 
   Future<void> Function()? _onSkipToNext;
   Future<void> Function()? _onSkipToPrevious;
@@ -37,7 +39,9 @@ class WardAudioHandler extends BaseAudioHandler
 
   void _initInternal() {
     focusCoordinator.registerChannel('quran', () async {
-      await pause();
+      if (_activeFocusChannel == 'quran') {
+        await pause();
+      }
     });
 
     _subscriptions.add(
@@ -62,7 +66,10 @@ class WardAudioHandler extends BaseAudioHandler
           _snapshot.copyWith(duration: dur, clearDuration: dur == null),
         );
         final current = mediaItem.value;
-        if (current != null && dur != null && dur > Duration.zero) {
+        if (current != null &&
+            !_isLiveStream &&
+            dur != null &&
+            dur > Duration.zero) {
           mediaItem.add(current.copyWith(duration: dur));
         }
       }),
@@ -161,13 +168,22 @@ class WardAudioHandler extends BaseAudioHandler
     required bool isLocalFile,
     Duration initialPosition = Duration.zero,
     bool autoplay = false,
+    String focusChannel = 'quran',
+    bool isLiveStream = false,
   }) async {
     final token = ++_loadToken;
+    _activeFocusChannel = focusChannel;
+    _isLiveStream = isLiveStream;
     await _ensureAudioSession();
+    if (autoplay) {
+      await focusCoordinator.claimFocus(focusChannel);
+    }
 
     final item = MediaItem(
       id: sourceId,
-      album: AppStrings.mushafHeaderTitle,
+      album: isLiveStream
+          ? AppStrings.radioBroadcastAlbum
+          : AppStrings.mushafHeaderTitle,
       title: title,
       artist: artist,
     );
@@ -178,7 +194,7 @@ class WardAudioHandler extends BaseAudioHandler
         sourceId: sourceId,
         playing: false,
         status: AudioEngineStatus.loading,
-        position: initialPosition,
+        position: isLiveStream ? Duration.zero : initialPosition,
         bufferedPosition: Duration.zero,
         clearDuration: true,
         clearError: true,
@@ -195,12 +211,13 @@ class WardAudioHandler extends BaseAudioHandler
 
       final loadedDuration = await _player.setAudioSource(
         audioSource,
-        initialPosition:
-            initialPosition > Duration.zero ? initialPosition : Duration.zero,
+        initialPosition: (!isLiveStream && initialPosition > Duration.zero)
+            ? initialPosition
+            : null,
       );
       if (token != _loadToken) return;
 
-      if (loadedDuration != null && loadedDuration > Duration.zero) {
+      if (!isLiveStream && loadedDuration != null && loadedDuration > Duration.zero) {
         mediaItem.add(item.copyWith(duration: loadedDuration));
       }
 
@@ -208,8 +225,8 @@ class WardAudioHandler extends BaseAudioHandler
         _snapshot.copyWith(
           sourceId: sourceId,
           status: _mapStatus(_player.processingState),
-          duration: loadedDuration,
-          clearDuration: loadedDuration == null,
+          duration: isLiveStream ? null : loadedDuration,
+          clearDuration: isLiveStream || loadedDuration == null,
           position: _player.position,
           clearError: true,
         ),
@@ -270,7 +287,7 @@ class WardAudioHandler extends BaseAudioHandler
   @override
   Future<void> play() async {
     await _ensureAudioSession();
-    await focusCoordinator.claimFocus('quran');
+    await focusCoordinator.claimFocus(_activeFocusChannel);
     try {
       await _session?.setActive(true);
     } catch (_) {}
@@ -351,28 +368,47 @@ class WardAudioHandler extends BaseAudioHandler
 
   void _handlePlaybackEvent(PlaybackEvent event) {
     final playing = _player.playing;
+    final controls = _isLiveStream
+        ? [
+            MediaControl.skipToPrevious,
+            if (playing) MediaControl.pause else MediaControl.play,
+            MediaControl.stop,
+            MediaControl.skipToNext,
+          ]
+        : [
+            MediaControl.skipToPrevious,
+            MediaControl.rewind,
+            if (playing) MediaControl.pause else MediaControl.play,
+            MediaControl.fastForward,
+            MediaControl.skipToNext,
+          ];
+    final systemActions = _isLiveStream
+        ? const {
+            MediaAction.skipToNext,
+            MediaAction.skipToPrevious,
+            MediaAction.play,
+            MediaAction.pause,
+            MediaAction.stop,
+          }
+        : const {
+            MediaAction.seek,
+            MediaAction.seekForward,
+            MediaAction.seekBackward,
+            MediaAction.fastForward,
+            MediaAction.rewind,
+            MediaAction.skipToNext,
+            MediaAction.skipToPrevious,
+            MediaAction.play,
+            MediaAction.pause,
+            MediaAction.stop,
+          };
+
     playbackState.add(
       playbackState.value.copyWith(
-        controls: [
-          MediaControl.skipToPrevious,
-          MediaControl.rewind,
-          if (playing) MediaControl.pause else MediaControl.play,
-          MediaControl.fastForward,
-          MediaControl.skipToNext,
-        ],
-        systemActions: const {
-          MediaAction.seek,
-          MediaAction.seekForward,
-          MediaAction.seekBackward,
-          MediaAction.fastForward,
-          MediaAction.rewind,
-          MediaAction.skipToNext,
-          MediaAction.skipToPrevious,
-          MediaAction.play,
-          MediaAction.pause,
-          MediaAction.stop,
-        },
-        androidCompactActionIndices: const [0, 2, 4],
+        controls: controls,
+        systemActions: systemActions,
+        androidCompactActionIndices:
+            _isLiveStream ? const [0, 1, 2] : const [0, 2, 4],
         processingState: _mapAudioServiceState(_player.processingState),
         playing: playing,
         updatePosition: _player.position,

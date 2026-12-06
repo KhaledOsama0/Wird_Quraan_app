@@ -93,6 +93,8 @@ abstract interface class WardAudioEngine {
     required bool isLocalFile,
     Duration initialPosition = Duration.zero,
     bool autoplay = false,
+    String focusChannel = 'quran',
+    bool isLiveStream = false,
   });
 
   Future<void> updateMetadata({

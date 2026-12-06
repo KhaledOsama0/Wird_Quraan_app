@@ -11,6 +11,9 @@ import '../../features/azkar/presentation/cubit/azkar_cubit.dart';
 import '../../features/duas/presentation/cubit/duas_cubit.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/khatma/presentation/cubit/khatma_cubit.dart';
+import '../../features/podcasts/data/repositories/radio_repository_impl.dart';
+import '../../features/podcasts/domain/repositories/radio_repository.dart';
+import '../../features/podcasts/presentation/cubit/podcasts_radio_cubit.dart';
 import '../../features/prayer/data/repositories/prayer_repository_impl.dart';
 import '../../features/prayer/data/services/adhan_preview_player.dart';
 import '../../features/prayer/data/services/flutter_prayer_notification_service.dart';
@@ -27,6 +30,7 @@ import '../../features/quran/domain/repositories/tafsir_repository.dart';
 import '../../features/quran/domain/repositories/timings_repository.dart';
 import '../../features/quran/presentation/cubit/saved_ayahs_cubit.dart';
 import '../../features/quran/presentation/cubit/surah_index_cubit.dart';
+import '../../features/seerah/presentation/cubit/seerah_cubit.dart';
 import '../../features/settings/data/shared_prefs_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -130,6 +134,7 @@ Future<void> setupServiceLocator({
       quranRepository: getIt<QuranRepository>(),
       downloadsRepository: getIt<AudioDownloadsRepository>(),
       prefsService: getIt<PrefsService>(),
+      focusCoordinator: getIt<AudioFocusCoordinator>(),
     )..init(),
   );
 
@@ -180,5 +185,24 @@ Future<void> setupServiceLocator({
       staticDataLoader: getIt<StaticDataLoader>(),
       prefsService: getIt<PrefsService>(),
     )..init(),
+  );
+
+  // Seerah, Podcasts & Live Radios (Task 9)
+  getIt.registerLazySingleton<RadioRepository>(
+    () => RadioRepositoryImpl(
+      dioClient: getIt<DioClient>(),
+      cacheStore: getIt<CacheStore>(),
+    ),
+  );
+  getIt.registerLazySingleton<SeerahCubit>(
+    () => SeerahCubit(staticDataLoader: getIt<StaticDataLoader>()),
+  );
+  getIt.registerLazySingleton<PodcastsRadioCubit>(
+    () => PodcastsRadioCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      radioRepository: getIt<RadioRepository>(),
+      engine: getIt<WardAudioEngine>(),
+      focusCoordinator: getIt<AudioFocusCoordinator>(),
+    ),
   );
 }

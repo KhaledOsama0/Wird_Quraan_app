@@ -12,14 +12,16 @@ import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/khatma/presentation/screens/khatma_screen.dart';
 import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
+import '../../features/podcasts/presentation/screens/podcasts_screen.dart';
 import '../../features/prayer/presentation/screens/prayer_screen.dart';
 import '../../features/quran/presentation/screens/quran_reader_screen.dart';
 import '../../features/quran/presentation/screens/quran_search_screen.dart';
 import '../../features/quran/presentation/screens/quran_tab_screen.dart';
 import '../../features/quran/presentation/screens/saved_ayahs_screen.dart';
+import '../../features/seerah/presentation/screens/seerah_detail_screen.dart';
+import '../../features/seerah/presentation/screens/seerah_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
-import '../../features/shell/presentation/screens/placeholder_feature_screen.dart';
 import '../../features/stats/presentation/screens/stats_screen.dart';
 import '../../features/tasbeeh/presentation/screens/tasbeeh_screen.dart';
 import '../constants/app_strings.dart';
@@ -190,21 +192,22 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'seerah',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destSeerah,
-                        subtitle: AppStrings.destSeerahDesc,
-                        icon: Icons.history_edu_rounded,
-                      ),
+                      builder: (context, state) => const SeerahScreen(),
+                      routes: [
+                        GoRoute(
+                          path: ':eventId',
+                          builder: (context, state) {
+                            final eventId = Uri.decodeComponent(
+                              state.pathParameters['eventId'] ?? '',
+                            );
+                            return SeerahDetailScreen(eventId: eventId);
+                          },
+                        ),
+                      ],
                     ),
                     GoRoute(
                       path: 'podcasts',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destPodcasts,
-                        subtitle: AppStrings.destPodcastsDesc,
-                        icon: Icons.podcasts_rounded,
-                      ),
+                      builder: (context, state) => const PodcastsScreen(),
                     ),
                     GoRoute(
                       path: 'tasbeeh',

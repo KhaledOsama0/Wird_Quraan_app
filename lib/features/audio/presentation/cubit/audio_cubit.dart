@@ -12,6 +12,7 @@ import '../../../quran/domain/models/surah.dart';
 import '../../../quran/domain/repositories/quran_repository.dart';
 import '../../../quran/domain/repositories/timings_repository.dart';
 import '../../data/audio_downloads_repository.dart';
+import '../../domain/audio_focus_coordinator.dart';
 import '../../domain/models/downloaded_audio_item.dart';
 import '../../domain/ward_audio_engine.dart';
 import 'audio_state.dart';
@@ -25,6 +26,7 @@ class AudioCubit extends Cubit<AudioState> {
     required this.quranRepository,
     required this.downloadsRepository,
     required this.prefsService,
+    this.focusCoordinator,
   }) : super(
           AudioState(
             reciterId: Reciter.byId(prefsService.getReciter()).id,
@@ -33,6 +35,7 @@ class AudioCubit extends Cubit<AudioState> {
             downloads: downloadsRepository.currentSnapshot,
           ),
         ) {
+    focusCoordinator?.registerChannel('quran', _onFocusLost);
     _bindEngine();
     _bindDownloads();
   }
@@ -42,6 +45,7 @@ class AudioCubit extends Cubit<AudioState> {
   final QuranRepository quranRepository;
   final AudioDownloadsRepository downloadsRepository;
   final PrefsService prefsService;
+  final AudioFocusCoordinator? focusCoordinator;
 
   StreamSubscription<AudioEngineSnapshot>? _engineSub;
   StreamSubscription<AudioDownloadsSnapshot>? _downloadsSub;
@@ -149,7 +153,11 @@ class AudioCubit extends Cubit<AudioState> {
     }
 
     if (!autoplay) {
-      await engine.pause();
+      final isRadioActive =
+          engine.currentSnapshot.sourceId?.startsWith('radio:') ?? false;
+      if (!isRadioActive) {
+        await engine.pause();
+      }
       _loadedSourceKey = null;
       if (!skipTimingFetch) {
         await _prepareTimings(state.reciterId, targetSurah);
@@ -239,7 +247,10 @@ class AudioCubit extends Cubit<AudioState> {
     );
 
     final desired = _desiredSourceKey();
-    if (_loadedSourceKey != desired || state.status == AudioEngineStatus.error) {
+    final engineOwnsSurah = _loadedSourceKey == desired &&
+        (engine.currentSnapshot.sourceId == null ||
+            engine.currentSnapshot.sourceId == desired);
+    if (!engineOwnsSurah || state.status == AudioEngineStatus.error) {
       await _loadAndPlayCurrentSource(
         req: ++_sourceRequestId,
         startPosition: _pendingInitialPosition > Duration.zero
@@ -251,6 +262,8 @@ class AudioCubit extends Cubit<AudioState> {
         unawaited(_prepareTimings(state.reciterId, state.surahNumber));
       }
     } else {
+      await focusCoordinator?.claimFocus('quran');
+      _bindQuranEngineCallbacks();
       await engine.play();
     }
   }
@@ -505,6 +518,39 @@ class AudioCubit extends Cubit<AudioState> {
     return '${state.reciterId}:${state.surahNumber}:${local ? "local" : "remote"}';
   }
 
+  Future<void> _onFocusLost() async {
+    ++_sourceRequestId;
+    _loadedSourceKey = null;
+    final snap = engine.currentSnapshot;
+    final isRadioOwned = snap.sourceId?.startsWith('radio:') ?? false;
+    if (!isRadioOwned &&
+        (snap.playing ||
+            snap.status == AudioEngineStatus.loading ||
+            snap.status == AudioEngineStatus.buffering)) {
+      await engine.pause();
+    }
+    if (!isClosed &&
+        (state.playing ||
+            state.status == AudioEngineStatus.loading ||
+            state.status == AudioEngineStatus.buffering)) {
+      emit(
+        state.copyWith(
+          playing: false,
+          status: AudioEngineStatus.idle,
+          statusText: AppStrings.playerPausedStatus,
+        ),
+      );
+    }
+  }
+
+  void _bindQuranEngineCallbacks() {
+    engine.setCallbacks(
+      onSkipToNext: () => moveSurah(1, autoplay: true),
+      onSkipToPrevious: () => moveSurah(-1, autoplay: true),
+      onCompleted: _handleTrackCompleted,
+    );
+  }
+
   Future<void> _loadAndPlayCurrentSource({
     required int req,
     required Duration startPosition,
@@ -518,6 +564,10 @@ class AudioCubit extends Cubit<AudioState> {
       surahNum,
     );
     if (isClosed || req != _sourceRequestId) return;
+
+    await focusCoordinator?.claimFocus('quran');
+    if (isClosed || req != _sourceRequestId) return;
+    _bindQuranEngineCallbacks();
 
     final isLocal = localPath != null;
     final sourceUrl = isLocal ? localPath : reciter.surahAudioUrl(surahNum);
@@ -541,6 +591,8 @@ class AudioCubit extends Cubit<AudioState> {
       isLocalFile: isLocal,
       initialPosition: startPosition,
       autoplay: autoplay,
+      focusChannel: 'quran',
+      isLiveStream: false,
     );
     if (isClosed || req != _sourceRequestId) return;
 
@@ -577,6 +629,21 @@ class AudioCubit extends Cubit<AudioState> {
 
   void _onEngineSnapshot(AudioEngineSnapshot snap) {
     if (isClosed) return;
+
+    // Ignore engine events belonging to live radio streams.
+    if (snap.sourceId != null && snap.sourceId!.startsWith('radio:')) {
+      if (_loadedSourceKey != null || state.playing) {
+        _loadedSourceKey = null;
+        emit(
+          state.copyWith(
+            playing: false,
+            status: AudioEngineStatus.idle,
+            statusText: AppStrings.playerPausedStatus,
+          ),
+        );
+      }
+      return;
+    }
 
     final posSec = snap.position.inMilliseconds / 1000.0;
     final rows = state.timingRows;
@@ -700,6 +767,7 @@ class AudioCubit extends Cubit<AudioState> {
 
   @override
   Future<void> close() async {
+    focusCoordinator?.unregisterChannel('quran');
     await _engineSub?.cancel();
     await _downloadsSub?.cancel();
     return super.close();
