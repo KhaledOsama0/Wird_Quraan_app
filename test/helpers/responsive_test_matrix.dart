@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran/app.dart';
+import 'package:quran/core/data/static_data_loader.dart';
 import 'package:quran/core/di/service_locator.dart';
 import 'package:quran/core/network/dio_client.dart';
 import 'package:quran/core/router/app_router.dart';
@@ -19,6 +20,9 @@ import 'package:quran/features/audio/data/audio_downloads_repository.dart';
 import 'package:quran/features/audio/domain/audio_focus_coordinator.dart';
 import 'package:quran/features/audio/domain/ward_audio_engine.dart';
 import 'package:quran/features/audio/presentation/cubit/audio_cubit.dart';
+import 'package:quran/features/azkar/presentation/cubit/azkar_cubit.dart';
+import 'package:quran/features/duas/presentation/cubit/duas_cubit.dart';
+import 'package:quran/features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import 'package:quran/features/prayer/data/local/adhan_local_calculator.dart';
 import 'package:quran/features/prayer/data/services/adhan_preview_player.dart';
 import 'package:quran/features/prayer/data/services/geolocator_prayer_location_service.dart';
@@ -358,6 +362,20 @@ Future<PrefsService> registerTestServiceLocator({
       startCountdownTimer: false,
     )..init(),
   );
+  getIt.registerSingleton<StaticDataLoader>(StaticDataLoader());
+  getIt.registerSingleton<AzkarCubit>(
+    AzkarCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      prefsService: prefsService,
+      observeLifecycle: false,
+    )..init(),
+  );
+  getIt.registerFactory<DuasCubit>(
+    () => DuasCubit(staticDataLoader: getIt<StaticDataLoader>())..init(),
+  );
+  getIt.registerSingleton<TasbeehCubit>(
+    TasbeehCubit(prefsService: prefsService),
+  );
   return prefsService;
 }
 
@@ -604,6 +622,8 @@ Widget wrapWithWardTheme({
   SavedAyahsCubit? savedAyahsCubit,
   AudioCubit? audioCubit,
   PrayerCubit? prayerCubit,
+  AzkarCubit? azkarCubit,
+  TasbeehCubit? tasbeehCubit,
 }) {
   final providers = <BlocProvider>[
     if (settingsCubit != null)
@@ -626,6 +646,14 @@ Widget wrapWithWardTheme({
       BlocProvider<PrayerCubit>.value(value: prayerCubit)
     else if (getIt.isRegistered<PrayerCubit>())
       BlocProvider<PrayerCubit>.value(value: getIt<PrayerCubit>()),
+    if (azkarCubit != null)
+      BlocProvider<AzkarCubit>.value(value: azkarCubit)
+    else if (getIt.isRegistered<AzkarCubit>())
+      BlocProvider<AzkarCubit>.value(value: getIt<AzkarCubit>()),
+    if (tasbeehCubit != null)
+      BlocProvider<TasbeehCubit>.value(value: tasbeehCubit)
+    else if (getIt.isRegistered<TasbeehCubit>())
+      BlocProvider<TasbeehCubit>.value(value: getIt<TasbeehCubit>()),
   ];
 
   final app = MaterialApp(

@@ -366,4 +366,50 @@ abstract final class AppStrings {
       'مستشعر البوصلة غير متاح على هذا الجهاز؛ يُعرض الاتجاه الثابت من الشمال الحقيقي.';
   static const String qiblaCalibrationHint =
       'لتحسين الدقة، حرّك الهاتف في الهواء على شكل علامة ∞ بعيدًا عن المعادن.';
+
+  // Azkar, Duas & Tasbeeh (Task 7)
+  static const String azkarHeroLabel = 'حصن يومك';
+  static const String azkarPageTitle = 'الأذكار اليومية';
+  static const String azkarPageSubtitle =
+      'أذكار الصباح والمساء والنوم وما بعد الصلاة وسائر الأحوال، موثقة بمصادرها وتكراراتها.';
+  static const String azkarResetCategoryBtn = 'إعادة عدادات القسم';
+  static const String azkarResetCategoryToast = 'تمت إعادة عدادات هذا القسم.';
+  static const String azkarCompleteAllBtn = 'إتمام';
+  static const String azkarItemCompletedToast = 'أكملت عدد تكرار هذا الذكر.';
+  static const String azkarItemMarkedDoneToast = 'تم إتمام الذكر.';
+  static const String azkarDayResetToast = 'بدأ يوم جديد؛ تم تصفير عدادات الأذكار اليومية.';
+  static const String azkarSourcePrefix = 'المصدر: ';
+  static const String azkarOpenSourceSemantic = 'فتح مصدر الذكر في المتصفح';
+  static const String azkarCopyToast = 'تم نسخ النص.';
+
+  static const String duasHeroLabel = 'ادعُ بقلب حاضر';
+  static const String duasPageTitle = 'مكتبة الأدعية الشاملة';
+  static const String duasPageSubtitle =
+      'أدعية مختارة من القرآن الكريم والسنة النبوية الصحيحة مصنفة حسب حاجتك اليومية.';
+  static const String duasSearchHint = 'ابحث في الأدعية...';
+  static const String duasFilterAll = 'الكل';
+  static const String duasEmptySearch = 'لا توجد أدعية تطابق بحثك.';
+  static const String duasCopyBtn = 'نسخ الدعاء';
+  static const String duasShareBtn = 'مشاركة';
+  static const String duasFootnote =
+      'جميع النصوص المأثورة مرفقة بمصدرها من القرآن الكريم أو كتب السنة للمراجعة والتحقق.';
+  static const String duasLinkErrorToast = 'تعذّر فتح الرابط الخارجي.';
+
+  static const String tasbeehHeroLabel = 'سبّح واذكر';
+  static const String tasbeehPageTitle = 'عداد التسبيح';
+  static const String tasbeehPageSubtitle =
+      'عداد تفاعلي يحفظ تقدمك على هذا الجهاز مع حلقة متابعة.';
+  static const String tasbeehChooseDhikrLabel = 'اختر الذكر';
+  static const String tasbeehTargetLabel = 'الهدف';
+  static const String tasbeehTarget33 = '٣٣ تسبيحة';
+  static const String tasbeehTarget99 = '٩٩ تسبيحة';
+  static const String tasbeehTarget100 = '١٠٠ تسبيحة';
+  static const String tasbeehTargetOpen = 'مفتوح';
+  static const String tasbeehOpenCounterSubtitle = 'عدّ مفتوح';
+  static const String tasbeehTapBtn = 'سبّح ＋';
+  static const String tasbeehTapAreaHint = 'اضغط هنا للتسبيح بيد واحدة';
+  static const String tasbeehResetBtn = 'إعادة العداد';
+  static const String tasbeehResetToast = 'تمت إعادة العداد.';
+  static const String tasbeehNoteDisclaimer =
+      'العداد للتذكير الشخصي، وليس عبادة محددة بعدد إلا ما ثبت به الدليل.';
 }

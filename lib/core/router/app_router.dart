@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/audio/presentation/screens/downloads_screen.dart';
 import '../../features/audio/presentation/widgets/floating_audio_bar.dart';
+import '../../features/azkar/presentation/screens/azkar_screen.dart';
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
+import '../../features/duas/presentation/screens/duas_screen.dart';
 import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
 import '../../features/prayer/presentation/screens/prayer_screen.dart';
 import '../../features/quran/presentation/screens/quran_reader_screen.dart';
@@ -15,6 +17,7 @@ import '../../features/quran/presentation/screens/saved_ayahs_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
 import '../../features/shell/presentation/screens/placeholder_feature_screen.dart';
+import '../../features/tasbeeh/presentation/screens/tasbeeh_screen.dart';
 import '../constants/app_strings.dart';
 import '../di/service_locator.dart';
 import '../responsive/adaptive_scaffold.dart';
@@ -132,11 +135,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.azkar,
-                  builder: (context, state) => const PlaceholderFeatureScreen(
-                    title: AppStrings.navAzkar,
-                    subtitle: AppStrings.appHeroBadge,
-                    icon: Icons.auto_awesome_rounded,
-                  ),
+                  builder: (context, state) => const AzkarScreen(),
                 ),
               ],
             ),
@@ -187,12 +186,7 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'duas',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destDuas,
-                        subtitle: AppStrings.destDuasDesc,
-                        icon: Icons.volunteer_activism_rounded,
-                      ),
+                      builder: (context, state) => const DuasScreen(),
                     ),
                     GoRoute(
                       path: 'seerah',
@@ -214,12 +208,7 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'tasbeeh',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destTasbeeh,
-                        subtitle: AppStrings.destTasbeehDesc,
-                        icon: Icons.touch_app_rounded,
-                      ),
+                      builder: (context, state) => const TasbeehScreen(),
                     ),
                     GoRoute(
                       path: 'khatma',

@@ -9,11 +9,13 @@ import 'core/di/service_locator.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/ward_theme.dart';
 import 'features/audio/presentation/cubit/audio_cubit.dart';
+import 'features/azkar/presentation/cubit/azkar_cubit.dart';
 import 'features/prayer/presentation/cubit/prayer_cubit.dart';
 import 'features/quran/presentation/cubit/saved_ayahs_cubit.dart';
 import 'features/quran/presentation/cubit/surah_index_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
+import 'features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 
 class WardApp extends StatefulWidget {
   const WardApp({
@@ -24,6 +26,8 @@ class WardApp extends StatefulWidget {
     this.savedAyahsCubit,
     this.audioCubit,
     this.prayerCubit,
+    this.azkarCubit,
+    this.tasbeehCubit,
   });
 
   final GoRouter? router;
@@ -32,6 +36,8 @@ class WardApp extends StatefulWidget {
   final SavedAyahsCubit? savedAyahsCubit;
   final AudioCubit? audioCubit;
   final PrayerCubit? prayerCubit;
+  final AzkarCubit? azkarCubit;
+  final TasbeehCubit? tasbeehCubit;
 
   @override
   State<WardApp> createState() => _WardAppState();
@@ -57,6 +63,8 @@ class _WardAppState extends State<WardApp> {
         widget.savedAyahsCubit ?? getIt<SavedAyahsCubit>();
     final audioCubit = widget.audioCubit ?? getIt<AudioCubit>();
     final prayerCubit = widget.prayerCubit ?? getIt<PrayerCubit>();
+    final azkarCubit = widget.azkarCubit ?? getIt<AzkarCubit>();
+    final tasbeehCubit = widget.tasbeehCubit ?? getIt<TasbeehCubit>();
 
     return MultiBlocProvider(
       providers: [
@@ -65,6 +73,8 @@ class _WardAppState extends State<WardApp> {
         BlocProvider<SavedAyahsCubit>.value(value: savedAyahsCubit),
         BlocProvider<AudioCubit>.value(value: audioCubit),
         BlocProvider<PrayerCubit>.value(value: prayerCubit),
+        BlocProvider<AzkarCubit>.value(value: azkarCubit),
+        BlocProvider<TasbeehCubit>.value(value: tasbeehCubit),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, settingsState) {

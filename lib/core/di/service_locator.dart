@@ -7,6 +7,8 @@ import '../../features/audio/data/ward_audio_handler.dart';
 import '../../features/audio/domain/audio_focus_coordinator.dart';
 import '../../features/audio/domain/ward_audio_engine.dart';
 import '../../features/audio/presentation/cubit/audio_cubit.dart';
+import '../../features/azkar/presentation/cubit/azkar_cubit.dart';
+import '../../features/duas/presentation/cubit/duas_cubit.dart';
 import '../../features/prayer/data/repositories/prayer_repository_impl.dart';
 import '../../features/prayer/data/services/adhan_preview_player.dart';
 import '../../features/prayer/data/services/flutter_prayer_notification_service.dart';
@@ -26,6 +28,7 @@ import '../../features/quran/presentation/cubit/surah_index_cubit.dart';
 import '../../features/settings/data/shared_prefs_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
+import '../../features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import '../data/static_data_loader.dart';
 import '../network/dio_client.dart';
 import '../storage/cache_store.dart';
@@ -150,5 +153,19 @@ Future<void> setupServiceLocator({
       deviceService: getIt<PrayerDeviceService>(),
       adhanPlayer: getIt<AdhanPreviewPlayer>(),
     )..init(),
+  );
+
+  // Azkar, Duas & Tasbeeh (Task 7)
+  getIt.registerLazySingleton<AzkarCubit>(
+    () => AzkarCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      prefsService: getIt<PrefsService>(),
+    )..init(),
+  );
+  getIt.registerFactory<DuasCubit>(
+    () => DuasCubit(staticDataLoader: getIt<StaticDataLoader>())..init(),
+  );
+  getIt.registerLazySingleton<TasbeehCubit>(
+    () => TasbeehCubit(prefsService: getIt<PrefsService>()),
   );
 }
