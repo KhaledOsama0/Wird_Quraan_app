@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/audio/presentation/screens/downloads_screen.dart';
+import '../../features/audio/presentation/widgets/floating_audio_bar.dart';
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
@@ -53,12 +55,19 @@ abstract final class AppRouter {
     ),
   ];
 
+  static bool _shouldShowMiniPlayer(String path) {
+    return path.startsWith(AppRoutes.quran) ||
+        path == AppRoutes.mushaf ||
+        path == AppRoutes.reading;
+  }
+
   static GoRouter createRouter({String initialLocation = AppRoutes.home}) {
     return GoRouter(
       initialLocation: initialLocation,
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
+            final showMiniPlayer = _shouldShowMiniPlayer(state.uri.path);
             return AdaptiveScaffold(
               destinations: destinations,
               selectedIndex: navigationShell.currentIndex,
@@ -68,7 +77,7 @@ abstract final class AppRouter {
                   initialLocation: index == navigationShell.currentIndex,
                 );
               },
-              // TODO(task-5): Provide persistent mini-player widget here.
+              miniPlayer: showMiniPlayer ? const FloatingAudioBar() : null,
               body: navigationShell,
             );
           },
@@ -236,6 +245,10 @@ abstract final class AppRouter {
                     GoRoute(
                       path: 'saved',
                       builder: (context, state) => const SavedAyahsScreen(),
+                    ),
+                    GoRoute(
+                      path: 'downloads',
+                      builder: (context, state) => const DownloadsScreen(),
                     ),
                     GoRoute(
                       path: 'settings',

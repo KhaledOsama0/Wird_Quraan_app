@@ -11,6 +11,8 @@ import '../../../../core/theme/ward_colors.dart';
 import '../../../../core/theme/ward_tokens.dart';
 import '../../../../core/utils/arabic_numbers.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../audio/presentation/cubit/audio_cubit.dart';
+import '../../../audio/presentation/cubit/audio_state.dart';
 import '../../../quran/domain/repositories/quran_repository.dart';
 import '../../../quran/presentation/cubit/saved_ayahs_cubit.dart';
 import '../../../quran/presentation/cubit/surah_index_cubit.dart';
@@ -165,9 +167,14 @@ class _MushafViewState extends State<_MushafView> {
           body: SafeArea(
             top: state.focusMode,
             bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+            child: LayoutBuilder(
+              builder: (context, bodyConstraints) {
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                 if (state.focusMode)
                   _FocusToolbar(
                     currentPage: state.currentPage,
@@ -202,101 +209,148 @@ class _MushafViewState extends State<_MushafView> {
                     },
                   ),
                 Expanded(
-                  child: BlocBuilder<SettingsCubit, SettingsState>(
-                    builder: (context, settings) {
-                      return PageView.builder(
-                        controller: _pageController,
-                        itemCount: MushafMetadata.totalPages,
-                        onPageChanged: (index) =>
-                            mushafCubit.onPageChanged(index + 1),
-                        itemBuilder: (context, index) {
-                          final pageNumber = index + 1;
-                          return MushafPageCard(
-                            pageNumber: pageNumber,
-                            pageData: state.pageData(pageNumber),
-                            isLoading: state.isLoadingPage(pageNumber),
-                            errorMessage: state.errorForPage(pageNumber),
-                            fontSize: settings.mushafFontSize,
-                            focusMode: state.focusMode,
-                            selectedAyah: state.selectedAyah,
-                            bookmark: state.bookmark,
-                            onSelectAyah: (ayah) => mushafCubit.selectAyah(
-                              ayah,
-                              pageNumber: pageNumber,
-                            ),
-                            onRetry: () => mushafCubit.retryPage(pageNumber),
+                  child: BlocConsumer<AudioCubit, AudioState>(
+                    listenWhen: (prev, curr) =>
+                        curr.playing &&
+                        curr.currentAyah != null &&
+                        prev.currentAyah != curr.currentAyah,
+                    listener: (context, audioState) {
+                      final pageData = state.pageData(state.currentPage);
+                      final targetAyah = audioState.currentAyah;
+                      if (pageData == null ||
+                          targetAyah == null ||
+                          pageData.ayahs.isEmpty) {
+                        return;
+                      }
+                      final lastAyah = pageData.ayahs.last;
+                      if (lastAyah.surahNumber == audioState.surahNumber &&
+                          lastAyah.numberInSurah == targetAyah - 1 &&
+                          state.currentPage < MushafMetadata.totalPages) {
+                        mushafCubit.goToPage(state.currentPage + 1);
+                      }
+                    },
+                    builder: (context, audioState) {
+                      final playingActive = audioState.playing ||
+                          audioState.position > Duration.zero;
+                      return BlocBuilder<SettingsCubit, SettingsState>(
+                        builder: (context, settings) {
+                          return PageView.builder(
+                            controller: _pageController,
+                            itemCount: MushafMetadata.totalPages,
+                            onPageChanged: (index) =>
+                                mushafCubit.onPageChanged(index + 1),
+                            itemBuilder: (context, index) {
+                              final pageNumber = index + 1;
+                              return MushafPageCard(
+                                pageNumber: pageNumber,
+                                pageData: state.pageData(pageNumber),
+                                isLoading: state.isLoadingPage(pageNumber),
+                                errorMessage: state.errorForPage(pageNumber),
+                                fontSize: settings.mushafFontSize,
+                                focusMode: state.focusMode,
+                                selectedAyah: state.selectedAyah,
+                                bookmark: state.bookmark,
+                                playingSurah:
+                                    playingActive ? audioState.surahNumber : null,
+                                playingAyah:
+                                    playingActive ? audioState.currentAyah : null,
+                                onSelectAyah: (ayah) => mushafCubit.selectAyah(
+                                  ayah,
+                                  pageNumber: pageNumber,
+                                ),
+                                onRetry: () => mushafCubit.retryPage(pageNumber),
+                              );
+                            },
                           );
                         },
                       );
                     },
                   ),
                 ),
-                if (selected != null)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.42,
-                    ),
-                    child: SingleChildScrollView(
-                      child: BlocBuilder<SavedAyahsCubit, SavedAyahsState>(
-                        builder: (context, savedState) {
-                          final key = '${selected.surah}:${selected.ayah}';
-                          final isSaved = savedState.containsKey(key);
-                          return AyahActionBar(
-                            surahName: selected.surahName,
-                            ayahNumber: selected.ayah,
-                            isSaved: isSaved,
-                            onTafsir: () => showTafsirSheet(
-                              context,
-                              surahNumber: selected.surah,
-                              ayahNumber: selected.ayah,
-                              surahName: selected.surahName,
-                            ),
-                            onToggleSave: () async {
-                              final saved =
-                                  await context.read<SavedAyahsCubit>().toggle(
-                                        SavedAyah(
-                                          key: key,
-                                          surah: selected.surah,
-                                          ayah: selected.ayah,
-                                          surahName: selected.surahName,
-                                          text: selected.text,
-                                        ),
-                                      );
-                              if (context.mounted) {
-                                AppSnackBar.show(
-                                  context,
-                                  saved
-                                      ? AppStrings.ayahSavedToast
-                                      : AppStrings.ayahRemovedToast,
-                                );
-                              }
-                            },
-                            onCopy: () => _copyText(
-                              context,
-                              mushafCubit.buildCopyAyahText(selected),
-                            ),
-                            onShare: () async {
-                              await SharePlus.instance.share(
-                                ShareParams(
-                                  text: mushafCubit.buildShareAyahText(selected),
-                                  subject: AppStrings.shareAyahSubject,
-                                ),
-                              );
-                            },
-                            onBookmark: () async {
-                              final msg =
-                                  await mushafCubit.saveBookmarkForSelected();
-                              if (msg != null && context.mounted) {
-                                AppSnackBar.show(context, msg);
-                              }
-                            },
-                            onClose: mushafCubit.clearSelection,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
               ],
+            ),
+          ),
+                    if (selected != null)
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: 0,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: bodyConstraints.maxHeight * 0.55,
+                          ),
+                          child: SingleChildScrollView(
+                            child: BlocBuilder<SavedAyahsCubit, SavedAyahsState>(
+                              builder: (context, savedState) {
+                                final key = '${selected.surah}:${selected.ayah}';
+                                final isSaved = savedState.containsKey(key);
+                                return AyahActionBar(
+                                  surahName: selected.surahName,
+                                  ayahNumber: selected.ayah,
+                                  isSaved: isSaved,
+                                  onTafsir: () => showTafsirSheet(
+                                    context,
+                                    surahNumber: selected.surah,
+                                    ayahNumber: selected.ayah,
+                                    surahName: selected.surahName,
+                                  ),
+                                  onToggleSave: () async {
+                                    final saved = await context
+                                        .read<SavedAyahsCubit>()
+                                        .toggle(
+                                          SavedAyah(
+                                            key: key,
+                                            surah: selected.surah,
+                                            ayah: selected.ayah,
+                                            surahName: selected.surahName,
+                                            text: selected.text,
+                                          ),
+                                        );
+                                    if (context.mounted) {
+                                      AppSnackBar.show(
+                                        context,
+                                        saved
+                                            ? AppStrings.ayahSavedToast
+                                            : AppStrings.ayahRemovedToast,
+                                      );
+                                    }
+                                  },
+                                  onCopy: () => _copyText(
+                                    context,
+                                    mushafCubit.buildCopyAyahText(selected),
+                                  ),
+                                  onShare: () async {
+                                    await SharePlus.instance.share(
+                                      ShareParams(
+                                        text: mushafCubit
+                                            .buildShareAyahText(selected),
+                                        subject: AppStrings.shareAyahSubject,
+                                      ),
+                                    );
+                                  },
+                                  onBookmark: () async {
+                                    final msg = await mushafCubit
+                                        .saveBookmarkForSelected();
+                                    if (msg != null && context.mounted) {
+                                      AppSnackBar.show(context, msg);
+                                    }
+                                  },
+                                  onPlayFromHere: () =>
+                                      context.read<AudioCubit>().playFromAyah(
+                                            selected.surah,
+                                            selected.ayah,
+                                            surahName: selected.surahName,
+                                          ),
+                                  onClose: mushafCubit.clearSelection,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         );

@@ -27,6 +27,8 @@ class MushafPageCard extends StatelessWidget {
     required this.focusMode,
     required this.selectedAyah,
     required this.bookmark,
+    this.playingSurah,
+    this.playingAyah,
     required this.onSelectAyah,
     required this.onRetry,
   });
@@ -39,6 +41,8 @@ class MushafPageCard extends StatelessWidget {
   final bool focusMode;
   final MushafSelectedAyah? selectedAyah;
   final ReadingBookmark? bookmark;
+  final int? playingSurah;
+  final int? playingAyah;
   final ValueChanged<Ayah> onSelectAyah;
   final VoidCallback onRetry;
 
@@ -225,6 +229,8 @@ class MushafPageCard extends StatelessWidget {
               pageNumber: pageNumber,
               selectedAyah: selectedAyah,
               bookmark: bookmark,
+              playingSurah: playingSurah,
+              playingAyah: playingAyah,
               onSelectAyah: onSelectAyah,
             ),
           ],
@@ -330,6 +336,8 @@ class _ClickableAyahFlow extends StatefulWidget {
     required this.pageNumber,
     required this.selectedAyah,
     required this.bookmark,
+    this.playingSurah,
+    this.playingAyah,
     required this.onSelectAyah,
   });
 
@@ -338,6 +346,8 @@ class _ClickableAyahFlow extends StatefulWidget {
   final int pageNumber;
   final MushafSelectedAyah? selectedAyah;
   final ReadingBookmark? bookmark;
+  final int? playingSurah;
+  final int? playingAyah;
   final ValueChanged<Ayah> onSelectAyah;
 
   @override
@@ -386,10 +396,14 @@ class _ClickableAyahFlowState extends State<_ClickableAyahFlow> {
           widget.bookmark!.page == widget.pageNumber &&
           widget.bookmark!.surah == surahNum &&
           widget.bookmark!.ayah == ayah.numberInSurah;
+      final isPlaying = widget.playingSurah == surahNum &&
+          widget.playingAyah == ayah.numberInSurah;
 
-      final highlightColor = isSelected
-          ? colors.mushafAyahHighlight
-          : (isBookmarked ? colors.gold.withValues(alpha: 0.16) : null);
+      final highlightColor = isPlaying
+          ? colors.gold.withValues(alpha: 0.32)
+          : (isSelected
+              ? colors.mushafAyahHighlight
+              : (isBookmarked ? colors.gold.withValues(alpha: 0.16) : null));
 
       final recognizer = TapGestureRecognizer()
         ..onTap = () => widget.onSelectAyah(ayah);

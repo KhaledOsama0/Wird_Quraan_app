@@ -16,6 +16,9 @@ import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/section_card.dart';
+import '../../../audio/presentation/cubit/audio_cubit.dart';
+import '../../../audio/presentation/cubit/audio_state.dart';
+import '../../../audio/presentation/widgets/audio_player_sheet.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../settings/presentation/cubit/settings_state.dart';
 import '../cubit/quran_reader_cubit.dart';
@@ -219,33 +222,56 @@ class _QuranReaderPaneState extends State<QuranReaderPane> {
                                 final item = loaded.items[index];
                                 final isSelected = loaded.selectedAyahNumber ==
                                     item.ayah.numberInSurah;
-                                return MaxWidthContainer.reading(
-                                  child: Padding(
-                                    key: _keyForAyah(item.ayah.numberInSurah),
-                                    padding: const EdgeInsetsDirectional.only(
-                                      bottom: AppSpacing.sm,
-                                    ),
-                                    child: _AyahRowCard(
-                                      item: item,
-                                      fontSize: settings.quranFontSize,
-                                      isSelected: isSelected,
-                                      onTap: () async {
-                                        final readerCubit =
-                                            context.read<QuranReaderCubit>();
-                                        await readerCubit
-                                            .selectAyah(item.ayah.numberInSurah);
-                                        if (loaded.showTafsirOnTap &&
-                                            context.mounted) {
-                                          await showTafsirSheet(
-                                            context,
-                                            surahNumber: loaded.surah.number,
-                                            ayahNumber: item.ayah.numberInSurah,
-                                            surahName: loaded.surah.name,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  ),
+                                return BlocBuilder<AudioCubit, AudioState>(
+                                  buildWhen: (prev, curr) =>
+                                      prev.surahNumber != curr.surahNumber ||
+                                      prev.currentAyah != curr.currentAyah ||
+                                      prev.playing != curr.playing,
+                                  builder: (context, audioState) {
+                                    final isPlayingAyah =
+                                        audioState.surahNumber ==
+                                                loaded.surah.number &&
+                                            audioState.currentAyah ==
+                                                item.ayah.numberInSurah &&
+                                            (audioState.playing ||
+                                                audioState.position >
+                                                    Duration.zero);
+                                    return MaxWidthContainer.reading(
+                                      child: Padding(
+                                        key: _keyForAyah(
+                                          item.ayah.numberInSurah,
+                                        ),
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                          bottom: AppSpacing.sm,
+                                        ),
+                                        child: _AyahRowCard(
+                                          item: item,
+                                          fontSize: settings.quranFontSize,
+                                          isSelected: isSelected,
+                                          isPlayingAyah: isPlayingAyah,
+                                          onTap: () async {
+                                            final readerCubit = context
+                                                .read<QuranReaderCubit>();
+                                            await readerCubit.selectAyah(
+                                              item.ayah.numberInSurah,
+                                            );
+                                            if (loaded.showTafsirOnTap &&
+                                                context.mounted) {
+                                              await showTafsirSheet(
+                                                context,
+                                                surahNumber:
+                                                    loaded.surah.number,
+                                                ayahNumber:
+                                                    item.ayah.numberInSurah,
+                                                surahName: loaded.surah.name,
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 );
                               },
                             ),
@@ -270,18 +296,62 @@ class _QuranReaderPaneState extends State<QuranReaderPane> {
                                         style: textTheme.bodySmall,
                                       ),
                                       const SizedBox(height: AppSpacing.md),
-                                      // TODO(task-5): Enable surah audio playback.
-                                      Tooltip(
-                                        message: AppStrings.listenSurahSoonNote,
-                                        child: FilledButton.icon(
-                                          onPressed: null,
-                                          icon: const Icon(
-                                            Icons.play_arrow_rounded,
-                                          ),
-                                          label: const Text(
-                                            AppStrings.listenSurahDisabled,
-                                          ),
-                                        ),
+                                      BlocBuilder<AudioCubit, AudioState>(
+                                        buildWhen: (p, c) =>
+                                            p.surahNumber != c.surahNumber ||
+                                            p.playing != c.playing,
+                                        builder: (context, audioState) {
+                                          final audioCubit =
+                                              context.read<AudioCubit>();
+                                          final isThisSurahPlaying =
+                                              audioState.playing &&
+                                                  audioState.surahNumber ==
+                                                      loaded.surah.number;
+                                          return Wrap(
+                                            spacing: AppSpacing.sm,
+                                            runSpacing: AppSpacing.sm,
+                                            children: [
+                                              FilledButton.icon(
+                                                onPressed: () {
+                                                  if (isThisSurahPlaying) {
+                                                    audioCubit.togglePlayback();
+                                                  } else {
+                                                    audioCubit.selectSurah(
+                                                      loaded.surah.number,
+                                                      surahName:
+                                                          loaded.surah.name,
+                                                      autoplay: true,
+                                                    );
+                                                  }
+                                                },
+                                                icon: Icon(
+                                                  isThisSurahPlaying
+                                                      ? Icons.pause_rounded
+                                                      : Icons.play_arrow_rounded,
+                                                ),
+                                                label: Text(
+                                                  isThisSurahPlaying
+                                                      ? AppStrings.playerPause
+                                                      : AppStrings
+                                                          .playerListenSurah,
+                                                ),
+                                              ),
+                                              OutlinedButton.icon(
+                                                onPressed: () =>
+                                                    showAudioPlayerSheet(
+                                                  context,
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.tune_rounded,
+                                                  size: 18,
+                                                ),
+                                                label: const Text(
+                                                  AppStrings.playerTitle,
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),
@@ -361,6 +431,13 @@ class _QuranReaderPaneState extends State<QuranReaderPane> {
                                 AppSnackBar.show(context, msg);
                               }
                             },
+                            onPlayFromHere: () => context
+                                .read<AudioCubit>()
+                                .playFromAyah(
+                                  loaded.surah.number,
+                                  selected.ayah.numberInSurah,
+                                  surahName: loaded.surah.name,
+                                ),
                             onClose: () => context
                                 .read<QuranReaderCubit>()
                                 .selectAyah(null),
@@ -503,15 +580,39 @@ class _SurahReaderHeader extends StatelessWidget {
                 icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                 label: const Text(AppStrings.saveBookmark),
               ),
-              // TODO(task-5): Enable surah audio playback.
-              Tooltip(
-                message: AppStrings.listenSurahSoonNote,
-                child: FilledButton.icon(
-                  style: compactFilledStyle,
-                  onPressed: null,
-                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: const Text(AppStrings.listenSurahDisabled),
-                ),
+              BlocBuilder<AudioCubit, AudioState>(
+                buildWhen: (p, c) =>
+                    p.surahNumber != c.surahNumber || p.playing != c.playing,
+                builder: (context, audioState) {
+                  final audioCubit = context.read<AudioCubit>();
+                  final isThisPlaying = audioState.playing &&
+                      audioState.surahNumber == surah.number;
+                  return FilledButton.icon(
+                    style: compactFilledStyle,
+                    onPressed: () {
+                      if (isThisPlaying) {
+                        audioCubit.togglePlayback();
+                      } else {
+                        audioCubit.selectSurah(
+                          surah.number,
+                          surahName: surah.name,
+                          autoplay: true,
+                        );
+                      }
+                    },
+                    icon: Icon(
+                      isThisPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      isThisPlaying
+                          ? AppStrings.playerPause
+                          : AppStrings.playerListenSurah,
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -526,18 +627,21 @@ class _AyahRowCard extends StatelessWidget {
     required this.item,
     required this.fontSize,
     required this.isSelected,
+    this.isPlayingAyah = false,
     required this.onTap,
   });
 
   final ReaderAyahItem item;
   final double fontSize;
   final bool isSelected;
+  final bool isPlayingAyah;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final highlighted = isSelected || isPlayingAyah;
 
     return Semantics(
       button: true,
@@ -545,9 +649,10 @@ class _AyahRowCard extends StatelessWidget {
       label: 'اختيار الآية ${arNum(item.ayah.numberInSurah)}',
       child: SectionCard(
         onTap: onTap,
-        backgroundColor:
-            isSelected ? colors.mushafAyahHighlight : colors.surface,
-        borderColor: isSelected ? colors.goldDeep : colors.line,
+        backgroundColor: highlighted ? colors.mushafAyahHighlight : colors.surface,
+        borderColor: isPlayingAyah
+            ? colors.gold
+            : (isSelected ? colors.goldDeep : colors.line),
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
@@ -555,6 +660,26 @@ class _AyahRowCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (isPlayingAyah) ...[
+              Row(
+                children: [
+                  Icon(
+                    Icons.graphic_eq_rounded,
+                    size: 16,
+                    color: colors.goldDeep,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    AppStrings.playerPlayingNowBadge,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.goldDeep,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             Text.rich(
               TextSpan(
                 children: [

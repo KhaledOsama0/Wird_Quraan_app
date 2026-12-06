@@ -86,6 +86,12 @@ class MoreScreen extends StatelessWidget {
       route: AppRoutes.saved,
     ),
     _MoreItem(
+      title: AppStrings.destDownloads,
+      subtitle: AppStrings.destDownloadsDesc,
+      icon: Icons.download_for_offline_rounded,
+      route: AppRoutes.downloads,
+    ),
+    _MoreItem(
       title: AppStrings.destSettings,
       subtitle: AppStrings.destSettingsDesc,
       icon: Icons.settings_rounded,

@@ -30,6 +30,7 @@ abstract final class AppRoutes {
   static const String khatma = '/more/khatma';
   static const String stats = '/more/stats';
   static const String saved = '/more/saved';
+  static const String downloads = '/more/downloads';
   static const String settings = '/more/settings';
 
   // Debug-only routes

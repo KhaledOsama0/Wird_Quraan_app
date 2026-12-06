@@ -17,6 +17,7 @@ class AyahActionBar extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onBookmark,
+    this.onPlayFromHere,
     required this.onClose,
   });
 
@@ -28,6 +29,7 @@ class AyahActionBar extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onShare;
   final VoidCallback onBookmark;
+  final VoidCallback? onPlayFromHere;
   final VoidCallback onClose;
 
   @override
@@ -116,6 +118,12 @@ class AyahActionBar extends StatelessWidget {
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                       label: const Text(AppStrings.ayahActionBookmark),
                     ),
+                    if (onPlayFromHere != null)
+                      OutlinedButton.icon(
+                        onPressed: onPlayFromHere,
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: const Text(AppStrings.playerPlayFromHere),
+                      ),
                   ],
                 ),
               ],

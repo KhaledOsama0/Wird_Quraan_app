@@ -201,4 +201,62 @@ abstract final class AppStrings {
   static const String mushafLoadingPage = 'جارٍ تحميل صفحة المصحف...';
   static const String mushafJuzLabelPrefix = 'الجزء';
   static const String mushafPagePrefix = 'صفحة';
+
+  // Audio player & offline downloads (Task 5)
+  static const String playerTitle = 'مشغل التلاوة';
+  static const String playerNowReciting = 'الآن تتلو';
+  static const String playerReciterLabel = 'القارئ';
+  static const String playerPlay = 'تشغيل التلاوة';
+  static const String playerPause = 'إيقاف التلاوة مؤقتًا';
+  static const String playerPrevSurah = 'السورة السابقة';
+  static const String playerNextSurah = 'السورة التالية';
+  static const String playerPrevAyah = 'الآية السابقة';
+  static const String playerNextAyah = 'الآية التالية';
+  static const String playerRewind10 = 'تراجع ١٠ ثوانٍ';
+  static const String playerForward10 = 'تقديم ١٠ ثوانٍ';
+  static const String playerSpeed = 'السرعة';
+  static const String playerVolume = 'الصوت';
+  static const String playerRepeatSurah = 'تكرار السورة';
+  static const String playerRepeatAyah = 'تكرار الآية';
+  static const String playerRepeatCount = 'إعادة';
+  static const String playerRepeatTimes = 'مرة';
+  static const String playerPlayFromHere = 'استمع من هنا';
+  static const String playerListenSurah = 'استمع إلى السورة';
+  static const String playerDurationUnavailable = 'غير متاحة';
+  static const String playerConnecting = 'جارٍ الاتصال بالتلاوة...';
+  static const String playerPlayingStatus = 'تُتلى الآن';
+  static const String playerPausedStatus = 'التلاوة متوقفة مؤقتًا.';
+  static const String playerReadyPrompt = 'اضغط تشغيل للاستماع إلى السورة.';
+  static const String playerOfflinePlaying = 'تشغيل من الملف المحفوظ دون إنترنت.';
+  static const String playerError =
+      'تعذّر تحميل التلاوة من الخادم حاليًا. تحقق من الإنترنت أو جرّب قارئًا آخر.';
+  static const String playerNoTimings =
+      'التنقل بين الآيات غير متاح لهذا القارئ لعدم توفر توقيت الآيات.';
+  static const String playerNoAyahTiming =
+      'توقيت هذه الآية غير متاح للقارئ الحالي.';
+  static const String playerFirstAyah = 'هذه أول آية في السورة.';
+  static const String playerLastAyah = 'وصلت إلى نهاية السورة.';
+  static const String playerTimingsAvailableNote =
+      'التنقل والتكرار حسب توقيت الآيات المتاح لهذا القارئ.';
+  static const String playerControlsNote =
+      'استخدم الأزرار للتشغيل والتنقل بين السور.';
+  static const String playerExpand = 'توسيع المشغل';
+  static const String playerPlayingNowBadge = 'يتلى الآن';
+
+  // Audio downloads
+  static const String destDownloads = 'التحميلات الصوتية';
+  static const String destDownloadsDesc = 'إدارة تلاوات السور المحفوظة للاستماع دون إنترنت';
+  static const String downloadSurah = 'تحميل السورة للاستماع دون إنترنت';
+  static const String downloadedBadge = 'محمّلة محليًا';
+  static const String cancelDownload = 'إلغاء التحميل';
+  static const String downloadStartedToast = 'بدأ تحميل التلاوة...';
+  static const String downloadCompletedToast = 'تم حفظ التلاوة للاستماع دون إنترنت.';
+  static const String downloadCancelledToast = 'تم إلغاء التحميل.';
+  static const String downloadFailedToast = 'تعذر تحميل التلاوة. تحقق من الاتصال.';
+  static const String downloadDeletedToast = 'تم حذف الملف الصوتي.';
+  static const String downloadsEmpty =
+      'لا توجد تلاوات محمّلة بعد. افتح المشغل واضغط على «تحميل السورة» للحفظ.';
+  static const String downloadsActiveSection = 'تحميلات جارية';
+  static const String downloadsSavedSection = 'السور المحفوظة';
+  static const String downloadsPlayOffline = 'تشغيل';
 }

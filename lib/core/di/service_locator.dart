@@ -1,6 +1,12 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/audio/data/audio_downloads_repository.dart';
+import '../../features/audio/data/ward_audio_handler.dart';
+import '../../features/audio/domain/audio_focus_coordinator.dart';
+import '../../features/audio/domain/ward_audio_engine.dart';
+import '../../features/audio/presentation/cubit/audio_cubit.dart';
 import '../../features/prayer/data/repositories/prayer_repository_impl.dart';
 import '../../features/prayer/domain/repositories/prayer_repository.dart';
 import '../../features/quran/data/repositories/quran_repository_impl.dart';
@@ -81,6 +87,40 @@ Future<void> setupServiceLocator({
     () => SavedAyahsCubit(prefsService: getIt<PrefsService>()),
   );
 
-  // TODO(task-5): Register audio service / reciter playback controller.
+  // Audio player, focus coordinator & offline downloads (Task 5)
+  final focusCoordinator = AudioFocusCoordinator();
+  getIt.registerSingleton<AudioFocusCoordinator>(focusCoordinator);
+
+  final downloadsRepo = AudioDownloadsRepository(dioClient: getIt<DioClient>());
+  getIt.registerSingleton<AudioDownloadsRepository>(downloadsRepo);
+
+  WardAudioEngine audioEngine;
+  try {
+    audioEngine = await AudioService.init<WardAudioHandler>(
+      builder: () => WardAudioHandler(focusCoordinator: focusCoordinator),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.example.quran.channel.audio',
+        androidNotificationChannelName: 'تلاوة القرآن والصوتيات',
+        androidNotificationIcon: 'mipmap/launcher_icon',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+      ),
+    );
+  } catch (_) {
+    // Fallback if platform channel isn't mounted (e.g. headless initialization).
+    audioEngine = WardAudioHandler(focusCoordinator: focusCoordinator);
+  }
+  getIt.registerSingleton<WardAudioEngine>(audioEngine);
+
+  getIt.registerLazySingleton<AudioCubit>(
+    () => AudioCubit(
+      engine: getIt<WardAudioEngine>(),
+      timingsRepository: getIt<TimingsRepository>(),
+      quranRepository: getIt<QuranRepository>(),
+      downloadsRepository: getIt<AudioDownloadsRepository>(),
+      prefsService: getIt<PrefsService>(),
+    )..init(),
+  );
+
   // TODO(task-6): Register notification and location services.
 }

@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,15 +10,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran/app.dart';
 import 'package:quran/core/di/service_locator.dart';
+import 'package:quran/core/network/dio_client.dart';
 import 'package:quran/core/router/app_router.dart';
 import 'package:quran/core/storage/prefs_service.dart';
 import 'package:quran/core/theme/ward_theme.dart';
 import 'package:quran/core/utils/result.dart';
+import 'package:quran/features/audio/data/audio_downloads_repository.dart';
+import 'package:quran/features/audio/domain/audio_focus_coordinator.dart';
+import 'package:quran/features/audio/domain/ward_audio_engine.dart';
+import 'package:quran/features/audio/presentation/cubit/audio_cubit.dart';
 import 'package:quran/features/quran/domain/models/ayah.dart';
+import 'package:quran/features/quran/domain/models/ayah_timing.dart';
 import 'package:quran/features/quran/domain/models/mushaf_page.dart';
 import 'package:quran/features/quran/domain/models/surah.dart';
 import 'package:quran/features/quran/domain/repositories/quran_repository.dart';
 import 'package:quran/features/quran/domain/repositories/tafsir_repository.dart';
+import 'package:quran/features/quran/domain/repositories/timings_repository.dart';
 import 'package:quran/features/quran/presentation/cubit/saved_ayahs_cubit.dart';
 import 'package:quran/features/quran/presentation/cubit/surah_index_cubit.dart';
 import 'package:quran/features/settings/data/shared_prefs_settings_repository.dart';
@@ -127,6 +138,154 @@ class TestFakeTafsirRepository implements TafsirRepository {
       );
 }
 
+class TestFakeTimingsRepository implements TimingsRepository {
+  @override
+  Future<Result<List<TimingRead>>> getTimingReads() async => const Success([
+        TimingRead(
+          id: 1,
+          name: 'مشاري العفاسي',
+          folderUrl: 'https://server8.mp3quran.net/afs/',
+        ),
+        TimingRead(
+          id: 2,
+          name: 'ماهر المعيقلي',
+          folderUrl: 'https://server12.mp3quran.net/maher/',
+        ),
+      ]);
+
+  @override
+  Future<Result<SurahTimings?>> getSurahTimings(
+    String reciterId,
+    int surahNumber,
+  ) async {
+    if (reciterId == 'sudais') return const Success(null);
+    return Success(
+      SurahTimings(
+        readId: reciterId == 'maher' ? 2 : 1,
+        surahNumber: surahNumber,
+        reciterId: reciterId,
+        rows: const [
+          AyahTiming(ayah: 1, startSeconds: 0.0, endSeconds: 5.0),
+          AyahTiming(ayah: 2, startSeconds: 5.0, endSeconds: 10.0),
+          AyahTiming(ayah: 3, startSeconds: 10.0, endSeconds: 16.0),
+        ],
+      ),
+    );
+  }
+}
+
+class TestFakeAudioEngine implements WardAudioEngine {
+  final StreamController<AudioEngineSnapshot> _controller =
+      StreamController<AudioEngineSnapshot>.broadcast();
+  AudioEngineSnapshot _snapshot = const AudioEngineSnapshot();
+  final List<String> loadedUrls = [];
+  final List<bool> loadedLocalFlags = [];
+  final List<Duration> soughtPositions = [];
+  Future<void> Function()? onSkipToNextCb;
+  Future<void> Function()? onSkipToPreviousCb;
+  Future<void> Function()? onCompletedCb;
+
+  @override
+  Stream<AudioEngineSnapshot> get snapshotStream => _controller.stream;
+
+  @override
+  AudioEngineSnapshot get currentSnapshot => _snapshot;
+
+  void pushSnapshot(AudioEngineSnapshot next) {
+    _snapshot = next;
+    if (!_controller.isClosed) _controller.add(next);
+  }
+
+  Future<void> triggerCompleted() async {
+    await onCompletedCb?.call();
+  }
+
+  @override
+  void setCallbacks({
+    Future<void> Function()? onSkipToNext,
+    Future<void> Function()? onSkipToPrevious,
+    Future<void> Function()? onCompleted,
+  }) {
+    onSkipToNextCb = onSkipToNext;
+    onSkipToPreviousCb = onSkipToPrevious;
+    onCompletedCb = onCompleted;
+  }
+
+  @override
+  Future<void> setMediaSource({
+    required String sourceId,
+    required String title,
+    required String artist,
+    required String urlOrPath,
+    required bool isLocalFile,
+    Duration initialPosition = Duration.zero,
+    bool autoplay = false,
+  }) async {
+    loadedUrls.add(urlOrPath);
+    loadedLocalFlags.add(isLocalFile);
+    pushSnapshot(
+      _snapshot.copyWith(
+        sourceId: sourceId,
+        position: initialPosition,
+        status: AudioEngineStatus.ready,
+        playing: autoplay,
+        duration: const Duration(seconds: 60),
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateMetadata({
+    String? title,
+    String? artist,
+    Duration? duration,
+  }) async {}
+
+  @override
+  Future<void> play() async {
+    pushSnapshot(
+      _snapshot.copyWith(playing: true, status: AudioEngineStatus.ready),
+    );
+  }
+
+  @override
+  Future<void> pause() async {
+    pushSnapshot(_snapshot.copyWith(playing: false));
+  }
+
+  @override
+  Future<void> stop() async {
+    pushSnapshot(
+      _snapshot.copyWith(
+        playing: false,
+        status: AudioEngineStatus.idle,
+        position: Duration.zero,
+      ),
+    );
+  }
+
+  @override
+  Future<void> seek(Duration position) async {
+    soughtPositions.add(position);
+    pushSnapshot(_snapshot.copyWith(position: position));
+  }
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    pushSnapshot(_snapshot.copyWith(speed: speed));
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    pushSnapshot(_snapshot.copyWith(volume: volume));
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _controller.close();
+  }
+}
+
 /// Registers lightweight fake repositories and cubits in [getIt] for widget tests.
 Future<PrefsService> registerTestServiceLocator({
   Map<String, Object> initialPrefs = const {},
@@ -140,6 +299,16 @@ Future<PrefsService> registerTestServiceLocator({
   getIt.registerSingleton<PrefsService>(prefsService);
   getIt.registerSingleton<QuranRepository>(TestFakeQuranRepository());
   getIt.registerSingleton<TafsirRepository>(TestFakeTafsirRepository());
+  getIt.registerSingleton<TimingsRepository>(TestFakeTimingsRepository());
+  getIt.registerSingleton<AudioFocusCoordinator>(AudioFocusCoordinator());
+  getIt.registerSingleton<AudioDownloadsRepository>(
+    AudioDownloadsRepository(
+      dioClient: DioClient(dio: Dio()),
+      rootDirectoryProvider: () async =>
+          '${Directory.systemTemp.path}/ward_widget_test_audio',
+    ),
+  );
+  getIt.registerSingleton<WardAudioEngine>(TestFakeAudioEngine());
   getIt.registerSingleton<SettingsCubit>(
     SettingsCubit(SharedPrefsSettingsRepository(prefs)),
   );
@@ -151,6 +320,15 @@ Future<PrefsService> registerTestServiceLocator({
   );
   getIt.registerSingleton<SavedAyahsCubit>(
     SavedAyahsCubit(prefsService: prefsService),
+  );
+  getIt.registerSingleton<AudioCubit>(
+    AudioCubit(
+      engine: getIt<WardAudioEngine>(),
+      timingsRepository: getIt<TimingsRepository>(),
+      quranRepository: getIt<QuranRepository>(),
+      downloadsRepository: getIt<AudioDownloadsRepository>(),
+      prefsService: prefsService,
+    ),
   );
   return prefsService;
 }
@@ -240,6 +418,7 @@ Widget wrapWithWardTheme({
   SettingsCubit? settingsCubit,
   SurahIndexCubit? surahIndexCubit,
   SavedAyahsCubit? savedAyahsCubit,
+  AudioCubit? audioCubit,
 }) {
   final providers = <BlocProvider>[
     if (settingsCubit != null)
@@ -254,6 +433,10 @@ Widget wrapWithWardTheme({
       BlocProvider<SavedAyahsCubit>.value(value: savedAyahsCubit)
     else if (getIt.isRegistered<SavedAyahsCubit>())
       BlocProvider<SavedAyahsCubit>.value(value: getIt<SavedAyahsCubit>()),
+    if (audioCubit != null)
+      BlocProvider<AudioCubit>.value(value: audioCubit)
+    else if (getIt.isRegistered<AudioCubit>())
+      BlocProvider<AudioCubit>.value(value: getIt<AudioCubit>()),
   ];
 
   final app = MaterialApp(
