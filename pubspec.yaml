@@ -45,6 +45,7 @@ flutter:
   assets:
     - assets/images/ward-icon-512.png
     - assets/data/
+    - assets/audio/
   fonts:
     - family: Cairo
       fonts:

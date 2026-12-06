@@ -206,6 +206,39 @@ class SavedCity extends Equatable {
   List<Object?> get props => [city, country];
 }
 
+class SavedPrayerCoords extends Equatable {
+  const SavedPrayerCoords({
+    required this.latitude,
+    required this.longitude,
+    required this.label,
+    required this.isGps,
+  });
+
+  factory SavedPrayerCoords.fromJson(Map<String, dynamic> json) {
+    return SavedPrayerCoords(
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      label: (json['label'] as String?) ?? '',
+      isGps: json['isGps'] == true,
+    );
+  }
+
+  final double latitude;
+  final double longitude;
+  final String label;
+  final bool isGps;
+
+  Map<String, dynamic> toJson() => {
+        'latitude': latitude,
+        'longitude': longitude,
+        'label': label,
+        'isGps': isGps,
+      };
+
+  @override
+  List<Object?> get props => [latitude, longitude, label, isGps];
+}
+
 class PrayerAlertsFired extends Equatable {
   const PrayerAlertsFired({
     required this.date,

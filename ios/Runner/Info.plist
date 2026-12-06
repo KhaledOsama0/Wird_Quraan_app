@@ -53,6 +53,10 @@
 		<array>
 			<string>audio</string>
 		</array>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>يستخدم تطبيق وِرد موقعك لحساب مواقيت الصلاة واتجاه القبلة بدقة عند طلبك.</string>
+		<key>NSMotionUsageDescription</key>
+		<string>يستخدم تطبيق وِرد مستشعر الحركة والبوصلة لتحديد اتجاه القبلة بدقة.</string>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>

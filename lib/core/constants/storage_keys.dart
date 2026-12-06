@@ -12,6 +12,11 @@ abstract final class StorageKeys {
   static const String khatma = 'ward_khatma_v2';
   static const String city = 'ward_city_v2';
   static const String prayerMethod = 'ward_prayer_method_v1';
+  static const String prayerAsrMadhab = 'ward_prayer_madhab_v1';
+  static const String prayerPerPrayer = 'ward_prayer_per_prayer_v1';
+  static const String prayerCoords = 'ward_prayer_coords_v1';
+  static const String prayerLastTimezone = 'ward_prayer_tz_v1';
+  static const String prayerNeedsResync = 'ward_prayer_needs_resync';
   static const String prayerNotify = 'ward_prayer_notify_v1';
   static const String prayerLead = 'ward_prayer_lead_v1';
   static const String adhanSound = 'ward_adhan_sound_v1';

@@ -31,20 +31,48 @@ abstract final class ApiEndpoints {
     required String city,
     required String country,
     required int method,
+    int school = 0,
   }) =>
       '$alAdhanBase/timingsByCity/$dateDdMmYyyy'
       '?city=${Uri.encodeComponent(city)}'
       '&country=${Uri.encodeComponent(country)}'
-      '&method=$method';
+      '&method=$method'
+      '&school=$school';
 
   static String timingsByCoords({
     required String dateDdMmYyyy,
     required double latitude,
     required double longitude,
     required int method,
+    int school = 0,
   }) =>
       '$alAdhanBase/timings/$dateDdMmYyyy'
-      '?latitude=$latitude&longitude=$longitude&method=$method';
+      '?latitude=$latitude&longitude=$longitude&method=$method&school=$school';
+
+  static String calendarByCity({
+    required int year,
+    required int month,
+    required String city,
+    required String country,
+    required int method,
+    int school = 0,
+  }) =>
+      '$alAdhanBase/calendarByCity/$year/$month'
+      '?city=${Uri.encodeComponent(city)}'
+      '&country=${Uri.encodeComponent(country)}'
+      '&method=$method'
+      '&school=$school';
+
+  static String calendarByCoords({
+    required int year,
+    required int month,
+    required double latitude,
+    required double longitude,
+    required int method,
+    int school = 0,
+  }) =>
+      '$alAdhanBase/calendar/$year/$month'
+      '?latitude=$latitude&longitude=$longitude&method=$method&school=$school';
 
   static String qibla(double latitude, double longitude) =>
       '$alAdhanBase/qibla/$latitude/$longitude';

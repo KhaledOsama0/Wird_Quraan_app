@@ -277,7 +277,7 @@ void main() {
 
       final dio = Dio()
         ..httpClientAdapter = _MockMp3Adapter(
-          delay: const Duration(milliseconds: 80),
+          delay: const Duration(milliseconds: 450),
         );
       final downloads = AudioDownloadsRepository(
         dioClient: DioClient(dio: dio),
@@ -285,7 +285,7 @@ void main() {
       );
 
       final future = downloads.downloadSurah('afs', 2);
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       downloads.cancelDownload('afs', 2);
       final res = await future;
       expect(res.isFailure, isTrue);

@@ -134,6 +134,72 @@ class PrefsService {
   Future<void> setPrayerMethod(int method) =>
       _prefs.setInt(StorageKeys.prayerMethod, method);
 
+  int getPrayerAsrMadhab() => _prefs.getInt(StorageKeys.prayerAsrMadhab) ?? 0;
+  Future<void> setPrayerAsrMadhab(int school) =>
+      _prefs.setInt(StorageKeys.prayerAsrMadhab, school.clamp(0, 1));
+
+  Map<String, bool> getPrayerPerPrayerEnabled() {
+    const defaults = <String, bool>{
+      'Fajr': true,
+      'Dhuhr': true,
+      'Asr': true,
+      'Maghrib': true,
+      'Isha': true,
+    };
+    final raw = _prefs.getString(StorageKeys.prayerPerPrayer);
+    if (raw == null) return defaults;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return {
+        for (final entry in defaults.entries)
+          entry.key: decoded.containsKey(entry.key)
+              ? decoded[entry.key] == true
+              : entry.value,
+      };
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  Future<void> setPrayerPerPrayerEnabled(Map<String, bool> map) =>
+      _prefs.setString(StorageKeys.prayerPerPrayer, jsonEncode(map));
+
+  SavedPrayerCoords? getPrayerCoords() {
+    final raw = _prefs.getString(StorageKeys.prayerCoords);
+    if (raw == null) return null;
+    try {
+      return SavedPrayerCoords.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setPrayerCoords(SavedPrayerCoords? coords) {
+    if (coords == null) {
+      return _prefs.remove(StorageKeys.prayerCoords);
+    }
+    return _prefs.setString(
+      StorageKeys.prayerCoords,
+      jsonEncode(coords.toJson()),
+    );
+  }
+
+  String? getPrayerLastTimezone() =>
+      _prefs.getString(StorageKeys.prayerLastTimezone);
+
+  Future<void> setPrayerLastTimezone(String tzName) =>
+      _prefs.setString(StorageKeys.prayerLastTimezone, tzName);
+
+  bool consumePrayerNeedsResync() {
+    final flagged = _prefs.getBool(StorageKeys.prayerNeedsResync) ?? false;
+    if (flagged) {
+      _prefs.setBool(StorageKeys.prayerNeedsResync, false);
+    }
+    return flagged;
+  }
+
   bool getPrayerNotify() => _prefs.getBool(StorageKeys.prayerNotify) ?? false;
   Future<void> setPrayerNotify(bool enabled) =>
       _prefs.setBool(StorageKeys.prayerNotify, enabled);

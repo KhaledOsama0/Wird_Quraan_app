@@ -9,6 +9,7 @@ import 'core/di/service_locator.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/ward_theme.dart';
 import 'features/audio/presentation/cubit/audio_cubit.dart';
+import 'features/prayer/presentation/cubit/prayer_cubit.dart';
 import 'features/quran/presentation/cubit/saved_ayahs_cubit.dart';
 import 'features/quran/presentation/cubit/surah_index_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
@@ -22,6 +23,7 @@ class WardApp extends StatefulWidget {
     this.surahIndexCubit,
     this.savedAyahsCubit,
     this.audioCubit,
+    this.prayerCubit,
   });
 
   final GoRouter? router;
@@ -29,6 +31,7 @@ class WardApp extends StatefulWidget {
   final SurahIndexCubit? surahIndexCubit;
   final SavedAyahsCubit? savedAyahsCubit;
   final AudioCubit? audioCubit;
+  final PrayerCubit? prayerCubit;
 
   @override
   State<WardApp> createState() => _WardAppState();
@@ -53,6 +56,7 @@ class _WardAppState extends State<WardApp> {
     final savedAyahsCubit =
         widget.savedAyahsCubit ?? getIt<SavedAyahsCubit>();
     final audioCubit = widget.audioCubit ?? getIt<AudioCubit>();
+    final prayerCubit = widget.prayerCubit ?? getIt<PrayerCubit>();
 
     return MultiBlocProvider(
       providers: [
@@ -60,6 +64,7 @@ class _WardAppState extends State<WardApp> {
         BlocProvider<SurahIndexCubit>.value(value: surahIndexCubit),
         BlocProvider<SavedAyahsCubit>.value(value: savedAyahsCubit),
         BlocProvider<AudioCubit>.value(value: audioCubit),
+        BlocProvider<PrayerCubit>.value(value: prayerCubit),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, settingsState) {

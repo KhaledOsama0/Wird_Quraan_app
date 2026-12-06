@@ -259,4 +259,111 @@ abstract final class AppStrings {
   static const String downloadsActiveSection = 'تحميلات جارية';
   static const String downloadsSavedSection = 'السور المحفوظة';
   static const String downloadsPlayOffline = 'تشغيل';
+
+  // Prayer times, Adhan & Qibla (Task 6)
+  static const String prayerHeroLabel = 'على مواقيت الطاعة';
+  static const String prayerPageTitle = 'مواقيت الصلاة والأذان والقبلة';
+  static const String prayerPageSubtitle =
+      'مواقيت بتوقيت ١٢ ساعة (صباحًا/مساءً) مع تنبيه قبل الصلاة وصوت الأذان واتجاه القبلة.';
+  static const String prayerTodayLabel = 'مواقيت اليوم';
+  static const String prayerChooseCityHeading = 'حدد مدينتك';
+  static const String prayerNextLabel = 'الصلاة القادمة:';
+  static const String prayerCityHint = 'اسم المدينة';
+  static const String prayerCountryHint = 'الدولة';
+  static const String prayerShowTimes = 'عرض المواقيت';
+  static const String prayerChooseFromList = 'اختر مدينة جاهزة';
+  static const String prayerCityPickerTitle = 'اختر مدينة';
+  static const String prayerCityPickerSearch = 'ابحث عن مدينة أو دولة...';
+  static const String prayerUseCurrentLocation = 'استخدم موقعي الحالي تلقائيًا ←';
+  static const String prayerCalculatingLocation = 'جاري تحديد موقعك الحالي...';
+  static const String prayerCurrentLocationLabel = 'موقعك الحالي';
+  static const String prayerLocationServiceDisabled =
+      'خدمة الموقع متوقفة على الجهاز. شغّل GPS أو اختر المدينة يدويًا.';
+  static const String prayerLocationDenied =
+      'لم تسمح بالوصول للموقع. يمكنك إدخال المدينة يدويًا.';
+  static const String prayerLocationDeniedForever =
+      'إذن الموقع مرفوض بشكل دائم. افتح إعدادات التطبيق لمنحه أو أدخل المدينة يدويًا.';
+  static const String prayerOpenAppSettings = 'فتح إعدادات الإذن';
+  static const String prayerCalculationMethodLabel = 'طريقة الحساب';
+  static const String prayerMadhabLabel = 'مذهب العصر';
+  static const String prayerMadhabShafi = 'الجمهور (الشافعي والمالكي والحنبلي)';
+  static const String prayerMadhabHanafi = 'المذهب الحنفي';
+  static const String prayerLocalFallbackNote =
+      'تم الحساب محليًا دون إنترنت عبر الحساب الفلكي.';
+  static const String prayerMethodNotePrefix = 'طريقة الحساب: ';
+  static const String prayerMethodNoteSuffix =
+      '. راجع الجهة الرسمية في مدينتك عند اختلاف التوقيت.';
+  static const String prayerAlAdhanDisclaimer =
+      'الحساب عبر خدمة AlAdhan مع حفظ الشهر كاملًا للعمل دون إنترنت؛ قد تختلف المواقيت دقيقة أو دقيقتين باختلاف الجهة المحلية.';
+  static const String prayerEnterCityCountryToast =
+      'اكتب اسم المدينة والدولة أولًا.';
+
+  // Prayer names
+  static const String prayerFajr = 'الفجر';
+  static const String prayerSunrise = 'الشروق';
+  static const String prayerDhuhr = 'الظهر';
+  static const String prayerAsr = 'العصر';
+  static const String prayerMaghrib = 'المغرب';
+  static const String prayerIsha = 'العشاء';
+
+  // Adhan & Notification box
+  static const String adhanSectionTitle = 'تنبيهات الصلاة والأذان';
+  static const String adhanTestBtn = 'تجربة الأذان';
+  static const String adhanStopBtn = 'إيقاف الأذان';
+  static const String adhanNotifyToggle = 'تفعيل إشعار قبل الصلاة وعند دخول الوقت';
+  static const String adhanPerPrayerTitle = 'تنبيهات كل صلاة';
+  static const String adhanLeadLabel = 'التنبيه المسبق';
+  static const String adhanLead0 = 'عند وقت الأذان فقط';
+  static const String adhanLead5 = 'قبل الأذان بـ ٥ دقائق';
+  static const String adhanLead10 = 'قبل الأذان بـ ١٠ دقائق';
+  static const String adhanLead15 = 'قبل الأذان بـ ١٥ دقيقة';
+  static const String adhanSoundToggle = 'تشغيل صوت الأذان عند دخول الوقت';
+  static const String adhanVoiceLabel = 'صوت المؤذن';
+  static const String adhanVoiceA1 = 'أذان مشاري العفاسي';
+  static const String adhanVoiceA2 = 'أذان المسجد الحرام';
+  static const String adhanVoiceA4 = 'أذان مكة';
+  static const String adhanVoiceA9 = 'أذان المدينة المنورة';
+  static const String adhanVoiceChime = 'نغمة تنبيه هادئة';
+  static const String adhanBackgroundNote =
+      'تُجدول الإشعارات محليًا للـ ٧ أيام القادمة بمقاطع صوتية مدمجة (أقل من ٣٠ ثانية) لتعمل حتى مع إغلاق التطبيق أو انقطاع الإنترنت.';
+  static const String adhanTestNotificationBtn = 'إرسال إشعار تجريبي';
+  static const String adhanTestNotificationTitle = 'تنبيه صلاة تجريبي · وِرد';
+  static const String adhanTestNotificationBody =
+      'إشعار تجريبي للتأكد من عمل الصوت والتنبيهات على جهازك بنجاح.';
+  static const String adhanTestToast = 'جارٍ تشغيل تجربة الأذان...';
+  static const String adhanStoppedToast = 'تم إيقاف الأذان.';
+  static const String adhanScheduledToast = 'تمت جدولة تنبيهات الصلاة لـ ٧ أيام.';
+  static const String adhanPermissionDeniedToast =
+      'لم يُمنح إذن الإشعارات؛ لن تظهر تنبيهات الأذان خارج التطبيق.';
+  static const String adhanExactAlarmTitle = 'صلاحية المنبّه الدقيق غير مفعّلة';
+  static const String adhanExactAlarmBody =
+      'لضمان وصول الأذان في وقته بالدقة التامة على أندرويد ١٢+، اسمح بإذن التنبيهات الدقيقة.';
+  static const String adhanExactAlarmBtn = 'تفعيل المنبّه الدقيق';
+  static const String adhanNotificationPermTitle = 'إذن الإشعارات مطلوب';
+  static const String adhanNotificationPermBody =
+      'اسمح بعرض الإشعارات على أندرويد ١٣+ حتى تصلك تنبيهات الصلاة والأذان.';
+  static const String adhanNotificationPermBtn = 'منح الإذن';
+  static const String adhanBatteryTitle = 'نصائح موثوقية الأذان في الخلفية';
+  static const String adhanBatterySubtitle =
+      'استثنِ تطبيق وِرد من تحسين البطارية لتفادي تأخير الإشعارات عند إغلاق الشاشة.';
+  static const String adhanBatteryAction = 'فتح إعدادات البطارية';
+  static const String adhanBatteryOk = 'التطبيق مستثنى من تقييد البطارية.';
+  static const String adhanBatteryGuideBtn = 'دليل إعدادات الشركات المصنعة';
+
+  // Qibla card
+  static const String qiblaSectionLabel = 'اتجاه القبلة';
+  static const String qiblaHeading = 'وجهتك إلى الكعبة';
+  static const String qiblaNorthShort = 'ش';
+  static const String qiblaEastShort = 'ق';
+  static const String qiblaSouthShort = 'ج';
+  static const String qiblaWestShort = 'غ';
+  static const String qiblaDefaultResult = 'حدد مدينتك أو موقعك لحساب اتجاه القبلة.';
+  static const String qiblaFromMyLocationBtn = 'احسب اتجاه القبلة من موقعي';
+  static const String qiblaDegreesNote =
+      'تُعرض الزاوية بالدرجات مع عقارب الساعة من الشمال الحقيقي.';
+  static const String qiblaAlignedBadge = 'أنت الآن في اتجاه القبلة ✓';
+  static const String qiblaSensorUnavailable =
+      'مستشعر البوصلة غير متاح على هذا الجهاز؛ يُعرض الاتجاه الثابت من الشمال الحقيقي.';
+  static const String qiblaCalibrationHint =
+      'لتحسين الدقة، حرّك الهاتف في الهواء على شكل علامة ∞ بعيدًا عن المعادن.';
 }

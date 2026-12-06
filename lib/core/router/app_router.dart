@@ -7,6 +7,7 @@ import '../../features/audio/presentation/widgets/floating_audio_bar.dart';
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
+import '../../features/prayer/presentation/screens/prayer_screen.dart';
 import '../../features/quran/presentation/screens/quran_reader_screen.dart';
 import '../../features/quran/presentation/screens/quran_search_screen.dart';
 import '../../features/quran/presentation/screens/quran_tab_screen.dart';
@@ -143,11 +144,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.prayer,
-                  builder: (context, state) => const PlaceholderFeatureScreen(
-                    title: AppStrings.navPrayer,
-                    subtitle: AppStrings.appTagline,
-                    icon: Icons.mosque_rounded,
-                  ),
+                  builder: (context, state) => const PrayerScreen(),
                 ),
               ],
             ),

@@ -19,6 +19,14 @@ import 'package:quran/features/audio/data/audio_downloads_repository.dart';
 import 'package:quran/features/audio/domain/audio_focus_coordinator.dart';
 import 'package:quran/features/audio/domain/ward_audio_engine.dart';
 import 'package:quran/features/audio/presentation/cubit/audio_cubit.dart';
+import 'package:quran/features/prayer/data/local/adhan_local_calculator.dart';
+import 'package:quran/features/prayer/data/services/adhan_preview_player.dart';
+import 'package:quran/features/prayer/data/services/geolocator_prayer_location_service.dart';
+import 'package:quran/features/prayer/data/services/prayer_device_service.dart';
+import 'package:quran/features/prayer/domain/models/prayer_day.dart';
+import 'package:quran/features/prayer/domain/repositories/prayer_repository.dart';
+import 'package:quran/features/prayer/domain/services/prayer_notification_service.dart';
+import 'package:quran/features/prayer/presentation/cubit/prayer_cubit.dart';
 import 'package:quran/features/quran/domain/models/ayah.dart';
 import 'package:quran/features/quran/domain/models/ayah_timing.dart';
 import 'package:quran/features/quran/domain/models/mushaf_page.dart';
@@ -330,7 +338,183 @@ Future<PrefsService> registerTestServiceLocator({
       prefsService: prefsService,
     ),
   );
+  getIt.registerSingleton<PrayerRepository>(TestFakePrayerRepository());
+  getIt.registerSingleton<PrayerNotificationService>(
+    NoopPrayerNotificationService(),
+  );
+  getIt.registerSingleton<PrayerLocationService>(
+    TestFakePrayerLocationService(),
+  );
+  getIt.registerSingleton<PrayerDeviceService>(TestFakePrayerDeviceService());
+  getIt.registerSingleton<AdhanPreviewPlayer>(TestFakeAdhanPreviewPlayer());
+  getIt.registerSingleton<PrayerCubit>(
+    PrayerCubit(
+      repository: getIt<PrayerRepository>(),
+      prefsService: prefsService,
+      notificationService: getIt<PrayerNotificationService>(),
+      locationService: getIt<PrayerLocationService>(),
+      deviceService: getIt<PrayerDeviceService>(),
+      adhanPlayer: getIt<AdhanPreviewPlayer>(),
+      startCountdownTimer: false,
+    )..init(),
+  );
   return prefsService;
+}
+
+class TestFakePrayerRepository implements PrayerRepository {
+  @override
+  Future<Result<PrayerDay>> getTimingsByCity({
+    required String city,
+    required String country,
+    required int method,
+    int school = 0,
+    DateTime? date,
+  }) async {
+    final preset = PrayerCityPreset.findMatch(city, country) ??
+        PrayerCityPreset.presets.first;
+    return Success(
+      AdhanLocalCalculator.computeDay(
+        latitude: preset.latitude,
+        longitude: preset.longitude,
+        date: date ?? DateTime(2026, 4, 15),
+        method: method,
+        school: school,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PrayerDay>> getTimingsByCoords({
+    required double latitude,
+    required double longitude,
+    required int method,
+    int school = 0,
+    DateTime? date,
+  }) async {
+    return Success(
+      AdhanLocalCalculator.computeDay(
+        latitude: latitude,
+        longitude: longitude,
+        date: date ?? DateTime(2026, 4, 15),
+        method: method,
+        school: school,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<PrayerDay>>> getMonthTimingsByCity({
+    required String city,
+    required String country,
+    required int method,
+    int school = 0,
+    required int year,
+    required int month,
+  }) async =>
+      Success([
+        for (var d = 1; d <= 28; d++)
+          AdhanLocalCalculator.computeDay(
+            latitude: 31.0409,
+            longitude: 31.3785,
+            date: DateTime(year, month, d),
+            method: method,
+            school: school,
+          ),
+      ]);
+
+  @override
+  Future<Result<List<PrayerDay>>> getMonthTimingsByCoords({
+    required double latitude,
+    required double longitude,
+    required int method,
+    int school = 0,
+    required int year,
+    required int month,
+  }) async =>
+      Success([
+        for (var d = 1; d <= 28; d++)
+          AdhanLocalCalculator.computeDay(
+            latitude: latitude,
+            longitude: longitude,
+            date: DateTime(year, month, d),
+            method: method,
+            school: school,
+          ),
+      ]);
+
+  @override
+  Future<Result<QiblaDirection>> getQibla({
+    required double latitude,
+    required double longitude,
+  }) async =>
+      Success(
+        AdhanLocalCalculator.computeQibla(
+          latitude: latitude,
+          longitude: longitude,
+        ),
+      );
+}
+
+class TestFakePrayerLocationService implements PrayerLocationService {
+  int requestCount = 0;
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+
+  @override
+  Future<LocationLookupResult> requestCurrentPosition() async {
+    requestCount++;
+    return const LocationLookupResult(
+      status: LocationLookupStatus.success,
+      latitude: 30.0444,
+      longitude: 31.2357,
+    );
+  }
+}
+
+class TestFakePrayerDeviceService implements PrayerDeviceService {
+  @override
+  Future<DeviceBatteryStatus> getBatteryStatus() async =>
+      const DeviceBatteryStatus(
+        sdkInt: 34,
+        manufacturer: 'Google',
+        brand: 'google',
+        isIgnoringBatteryOptimizations: false,
+      );
+
+  @override
+  Future<bool> openBatteryOptimizationSettings() async => true;
+}
+
+class TestFakeAdhanPreviewPlayer implements AdhanPreviewPlayer {
+  final StreamController<bool> _ctrl = StreamController<bool>.broadcast();
+  bool _playing = false;
+
+  @override
+  bool get isPlaying => _playing;
+
+  @override
+  Stream<bool> get playingStream => _ctrl.stream;
+
+  @override
+  Future<void> playVoice(String voiceId) async {
+    _playing = true;
+    _ctrl.add(true);
+  }
+
+  @override
+  Future<void> stop() async {
+    _playing = false;
+    _ctrl.add(false);
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _ctrl.close();
+  }
 }
 
 /// Pumps [buildWidget] across the full 7 sizes × 3 text scales × 2 themes matrix
@@ -419,6 +603,7 @@ Widget wrapWithWardTheme({
   SurahIndexCubit? surahIndexCubit,
   SavedAyahsCubit? savedAyahsCubit,
   AudioCubit? audioCubit,
+  PrayerCubit? prayerCubit,
 }) {
   final providers = <BlocProvider>[
     if (settingsCubit != null)
@@ -437,6 +622,10 @@ Widget wrapWithWardTheme({
       BlocProvider<AudioCubit>.value(value: audioCubit)
     else if (getIt.isRegistered<AudioCubit>())
       BlocProvider<AudioCubit>.value(value: getIt<AudioCubit>()),
+    if (prayerCubit != null)
+      BlocProvider<PrayerCubit>.value(value: prayerCubit)
+    else if (getIt.isRegistered<PrayerCubit>())
+      BlocProvider<PrayerCubit>.value(value: getIt<PrayerCubit>()),
   ];
 
   final app = MaterialApp(

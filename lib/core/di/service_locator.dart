@@ -8,7 +8,13 @@ import '../../features/audio/domain/audio_focus_coordinator.dart';
 import '../../features/audio/domain/ward_audio_engine.dart';
 import '../../features/audio/presentation/cubit/audio_cubit.dart';
 import '../../features/prayer/data/repositories/prayer_repository_impl.dart';
+import '../../features/prayer/data/services/adhan_preview_player.dart';
+import '../../features/prayer/data/services/flutter_prayer_notification_service.dart';
+import '../../features/prayer/data/services/geolocator_prayer_location_service.dart';
+import '../../features/prayer/data/services/prayer_device_service.dart';
 import '../../features/prayer/domain/repositories/prayer_repository.dart';
+import '../../features/prayer/domain/services/prayer_notification_service.dart';
+import '../../features/prayer/presentation/cubit/prayer_cubit.dart';
 import '../../features/quran/data/repositories/quran_repository_impl.dart';
 import '../../features/quran/data/repositories/tafsir_repository_impl.dart';
 import '../../features/quran/data/repositories/timings_repository_impl.dart';
@@ -122,5 +128,27 @@ Future<void> setupServiceLocator({
     )..init(),
   );
 
-  // TODO(task-6): Register notification and location services.
+  // Prayer times, Qibla, adhan preview & 7-day local notifications (Task 6)
+  getIt.registerSingleton<PrayerNotificationService>(
+    FlutterPrayerNotificationService(),
+  );
+  getIt.registerLazySingleton<PrayerLocationService>(
+    () => GeolocatorPrayerLocationService(),
+  );
+  getIt.registerLazySingleton<PrayerDeviceService>(
+    () => MethodChannelPrayerDeviceService(),
+  );
+  getIt.registerSingleton<AdhanPreviewPlayer>(
+    JustAudioAdhanPlayer(focusCoordinator: focusCoordinator),
+  );
+  getIt.registerLazySingleton<PrayerCubit>(
+    () => PrayerCubit(
+      repository: getIt<PrayerRepository>(),
+      prefsService: getIt<PrefsService>(),
+      notificationService: getIt<PrayerNotificationService>(),
+      locationService: getIt<PrayerLocationService>(),
+      deviceService: getIt<PrayerDeviceService>(),
+      adhanPlayer: getIt<AdhanPreviewPlayer>(),
+    )..init(),
+  );
 }
