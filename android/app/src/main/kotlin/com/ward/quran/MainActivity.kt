@@ -1,4 +1,4 @@
-package com.example.quran
+package com.ward.quran
 
 import android.content.Context
 import android.content.Intent
@@ -12,7 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
     companion object {
-        private const val PRAYER_DEVICE_CHANNEL = "com.example.quran/prayer_device"
+        private const val PRAYER_DEVICE_CHANNEL = "com.ward.quran/prayer_device"
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

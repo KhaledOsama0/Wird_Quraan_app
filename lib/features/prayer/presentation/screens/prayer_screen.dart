@@ -8,6 +8,7 @@ import '../../../../core/theme/ward_colors.dart';
 import '../../../../core/theme/ward_tokens.dart';
 import '../../../../core/utils/arabic_numbers.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../shell/presentation/widgets/ward_app_bar.dart';
 import '../../domain/models/prayer_day.dart';
 import '../cubit/prayer_cubit.dart';
@@ -311,12 +312,9 @@ class _PrayerTimesPanel extends StatelessWidget {
           else if (state.today != null)
             _PrayerCardsGrid(state: state)
           else
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Text(
-                state.errorMessage ?? AppStrings.prayerChooseCityHeading,
-                style: textTheme.bodySmall,
-              ),
+            AppError(
+              message: state.errorMessage ?? AppStrings.prayerChooseCityHeading,
+              onRetry: cubit.reloadCurrentLocation,
             ),
 
           const SizedBox(height: AppSpacing.lg),

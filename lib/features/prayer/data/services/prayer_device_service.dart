@@ -24,7 +24,7 @@ abstract interface class PrayerDeviceService {
 
 class MethodChannelPrayerDeviceService implements PrayerDeviceService {
   static const MethodChannel _channel =
-      MethodChannel('com.example.quran/prayer_device');
+      MethodChannel('com.ward.quran/prayer_device');
 
   @override
   Future<DeviceBatteryStatus> getBatteryStatus() async {

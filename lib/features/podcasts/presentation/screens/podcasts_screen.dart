@@ -10,6 +10,7 @@ import '../../../../core/responsive/responsive_grid.dart';
 import '../../../../core/responsive/window_size.dart';
 import '../../../../core/theme/ward_colors.dart';
 import '../../../../core/theme/ward_tokens.dart';
+import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -327,29 +328,11 @@ class _RadioLiveCard extends StatelessWidget {
                   ],
                 ),
               ),
-            RadioDirectoryStatus.error => Container(
-                padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: c.paper,
-                  borderRadius: AppRadius.mediumAll,
-                  border: Border.all(color: c.line),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      state.directoryErrorMessage ??
-                          AppStrings.radioStationsError,
-                      style: textTheme.bodySmall?.copyWith(color: c.muted),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    OutlinedButton.icon(
-                      onPressed: onRetryDirectory,
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text(AppStrings.radioRetryBtn),
-                    ),
-                  ],
-                ),
+            RadioDirectoryStatus.error => AppError(
+                message: state.directoryErrorMessage ??
+                    AppStrings.radioStationsError,
+                onRetry: onRetryDirectory,
+                retryLabel: AppStrings.radioRetryBtn,
               ),
             RadioDirectoryStatus.loaded => ResponsiveCardGrid(
                 spacing: AppSpacing.sm,

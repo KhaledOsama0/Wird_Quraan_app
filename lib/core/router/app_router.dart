@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/audio/presentation/screens/downloads_screen.dart';
 import '../../features/audio/presentation/widgets/floating_audio_bar.dart';
 import '../../features/azkar/presentation/screens/azkar_screen.dart';
-import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/duas/presentation/screens/duas_screen.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
@@ -20,6 +19,7 @@ import '../../features/quran/presentation/screens/quran_tab_screen.dart';
 import '../../features/quran/presentation/screens/saved_ayahs_screen.dart';
 import '../../features/seerah/presentation/screens/seerah_detail_screen.dart';
 import '../../features/seerah/presentation/screens/seerah_screen.dart';
+import '../../features/settings/presentation/screens/privacy_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
 import '../../features/stats/presentation/screens/stats_screen.dart';
@@ -233,6 +233,10 @@ abstract final class AppRouter {
                       path: 'settings',
                       builder: (context, state) => const SettingsScreen(),
                     ),
+                    GoRoute(
+                      path: 'privacy',
+                      builder: (context, state) => const PrivacyScreen(),
+                    ),
                   ],
                 ),
               ],
@@ -243,11 +247,6 @@ abstract final class AppRouter {
           GoRoute(
             path: AppRoutes.designGallery,
             builder: (context, state) => const DesignGalleryScreen(),
-          ),
-        if (kDebugMode)
-          GoRoute(
-            path: AppRoutes.debugData,
-            builder: (context, state) => const DebugDataScreen(),
           ),
       ],
     );

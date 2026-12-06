@@ -114,7 +114,7 @@ Future<void> setupServiceLocator({
     audioEngine = await AudioService.init<WardAudioHandler>(
       builder: () => WardAudioHandler(focusCoordinator: focusCoordinator),
       config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.example.quran.channel.audio',
+        androidNotificationChannelId: 'com.ward.quran.channel.audio',
         androidNotificationChannelName: 'تلاوة القرآن والصوتيات',
         androidNotificationIcon: 'mipmap/launcher_icon',
         androidNotificationOngoing: true,

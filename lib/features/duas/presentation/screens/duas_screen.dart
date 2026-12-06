@@ -324,29 +324,36 @@ class _DuaCard extends StatelessWidget {
               InkWell(
                 borderRadius: AppRadius.smallAll,
                 onTap: onOpenSource,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xs,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppDimensions.minTapTarget,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.open_in_new_rounded,
-                        size: 14,
-                        color: c.goldDeep,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${AppStrings.azkarSourcePrefix}${item.source}',
-                        style: textTheme.labelMedium?.copyWith(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.open_in_new_rounded,
+                          size: 14,
                           color: c.goldDeep,
-                          decoration: TextDecoration.underline,
-                          decorationColor: c.goldDeep,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            '${AppStrings.azkarSourcePrefix}${item.source}',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: c.goldDeep,
+                              decoration: TextDecoration.underline,
+                              decorationColor: c.goldDeep,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

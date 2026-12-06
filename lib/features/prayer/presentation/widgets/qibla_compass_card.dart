@@ -143,6 +143,10 @@ class _QiblaCompassCardState extends State<QiblaCompassCard> {
           Center(
             child: Semantics(
               label: AppStrings.qiblaHeading,
+              value: qibla != null
+                  ? '${arNum(qibla.round())}° ${aligned ? AppStrings.qiblaAlignedBadge : ""}'
+                  : AppStrings.qiblaDefaultResult,
+              liveRegion: hasSensorHeading,
               child: SizedBox(
                 width: 204,
                 height: 204,

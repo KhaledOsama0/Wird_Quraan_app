@@ -151,6 +151,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                 // 2. Deterministic Verse of the Day Card
                 BlocBuilder<HomeCubit, HomeState>(
+                  buildWhen: (prev, curr) =>
+                      prev.currentVerse != curr.currentVerse,
                   builder: (context, homeState) {
                     final verse = homeState.currentVerse;
                     return Container(
@@ -228,9 +230,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SizedBox(
                           width: cardWidth,
                           child: BlocBuilder<HomeCubit, HomeState>(
+                            buildWhen: (prev, curr) =>
+                                prev.bookmark != curr.bookmark ||
+                                prev.lastRead != curr.lastRead,
                             builder: (context, homeState) {
                               return BlocBuilder<SurahIndexCubit,
                                   SurahIndexState>(
+                                buildWhen: (prev, curr) {
+                                  final prevLoaded = prev is SurahIndexLoaded
+                                      ? (prev.bookmark, prev.lastRead)
+                                      : null;
+                                  final currLoaded = curr is SurahIndexLoaded
+                                      ? (curr.bookmark, curr.lastRead)
+                                      : null;
+                                  return prev.runtimeType != curr.runtimeType ||
+                                      prevLoaded != currLoaded;
+                                },
                                 builder: (context, surahState) {
                                   final bm = (surahState is SurahIndexLoaded
                                           ? surahState.bookmark
@@ -285,6 +300,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SizedBox(
                           width: cardWidth,
                           child: BlocBuilder<PrayerCubit, PrayerState>(
+                            buildWhen: (prev, curr) =>
+                                prev.nextPrayerKey != curr.nextPrayerKey ||
+                                prev.countdownText != curr.countdownText ||
+                                prev.locationLabel != curr.locationLabel,
                             builder: (context, prayerState) {
                               final nextKey = prayerState.nextPrayerKey;
                               final subtitle = nextKey != null
@@ -309,6 +328,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SizedBox(
                           width: cardWidth,
                           child: BlocBuilder<AzkarCubit, AzkarState>(
+                            buildWhen: (prev, curr) =>
+                                prev.summary != curr.summary,
                             builder: (context, azkarState) {
                               final s = azkarState.summary;
                               final pct = (s.ratio * 100).round();
@@ -335,6 +356,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SizedBox(
                           width: cardWidth,
                           child: BlocBuilder<KhatmaCubit, KhatmaState>(
+                            buildWhen: (prev, curr) =>
+                                prev.pages != curr.pages ||
+                                prev.days != curr.days,
                             builder: (context, khatmaState) {
                               final subtitle =
                                   '${khatmaState.pagesLabel} · ${khatmaState.dailyTargetLabel}';

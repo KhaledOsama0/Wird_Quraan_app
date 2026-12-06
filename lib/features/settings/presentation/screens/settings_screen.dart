@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/service_locator.dart';
@@ -25,114 +24,6 @@ import '../cubit/settings_state.dart';
 /// tafsir/translation toggles, Prayer & Adhan shortcut, privacy policy, and app version.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
-  Future<void> _showPrivacySheet(BuildContext context) {
-    final c = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetCtx) {
-        return Container(
-          decoration: BoxDecoration(
-            color: c.paper,
-            borderRadius: const BorderRadiusDirectional.vertical(
-              top: Radius.circular(AppRadius.large),
-            ),
-          ),
-          padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.lg + MediaQuery.viewPaddingOf(sheetCtx).bottom,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: c.gold,
-                      borderRadius: AppRadius.pillAll,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        AppStrings.settingsPrivacyTitle,
-                        style: textTheme.titleLarge,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: AppStrings.closeLabel,
-                      onPressed: () => Navigator.of(sheetCtx).pop(),
-                      icon: Icon(Icons.close_rounded, color: c.heading),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppStrings.privacyNoDataHeading,
-                  style: textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  AppStrings.privacyNoDataBody,
-                  style: textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppStrings.privacyLocationHeading,
-                  style: textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  AppStrings.privacyLocationBody,
-                  style: textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppStrings.privacySourcesHeading,
-                  style: textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    _SourceLinkChip(
-                      label: 'AlQuran Cloud API',
-                      url: 'https://alquran.cloud/api',
-                    ),
-                    _SourceLinkChip(
-                      label: 'MP3Quran API',
-                      url: 'https://www.mp3quran.net/ar/api',
-                    ),
-                    _SourceLinkChip(
-                      label: 'AlAdhan API',
-                      url: 'https://aladhan.com/prayer-times-api',
-                    ),
-                    _SourceLinkChip(
-                      label: 'Sunnah.com',
-                      url: 'https://sunnah.com',
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -479,7 +370,7 @@ class SettingsScreen extends StatelessWidget {
 
                     // 6. Privacy policy & sources
                     SectionCard(
-                      onTap: () => _showPrivacySheet(context),
+                      onTap: () => context.push(AppRoutes.privacy),
                       child: Row(
                         children: [
                           Icon(
@@ -605,27 +496,6 @@ class _ThemeChoiceChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       onSelected: (_) => onSelected(),
-    );
-  }
-}
-
-class _SourceLinkChip extends StatelessWidget {
-  const _SourceLinkChip({
-    required this.label,
-    required this.url,
-  });
-
-  final String label;
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: const Icon(Icons.open_in_new_rounded, size: 16),
-      label: Text(label),
-      onPressed: () {
-        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-      },
     );
   }
 }

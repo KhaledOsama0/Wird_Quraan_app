@@ -229,6 +229,15 @@ class _MushafViewState extends State<_MushafView> {
                         mushafCubit.goToPage(state.currentPage + 1);
                       }
                     },
+                    buildWhen: (prev, curr) {
+                      final prevActive =
+                          prev.playing || prev.position > Duration.zero;
+                      final currActive =
+                          curr.playing || curr.position > Duration.zero;
+                      return prevActive != currActive ||
+                          prev.surahNumber != curr.surahNumber ||
+                          prev.currentAyah != curr.currentAyah;
+                    },
                     builder: (context, audioState) {
                       final playingActive = audioState.playing ||
                           audioState.position > Duration.zero;
@@ -381,11 +390,10 @@ class _MushafToolbar extends StatelessWidget {
     final colors = context.colors;
     final compactStyle = OutlinedButton.styleFrom(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.sm + 2,
+        horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      minimumSize: const Size(0, 40),
-      visualDensity: VisualDensity.compact,
+      minimumSize: const Size(AppDimensions.minTapTarget, AppDimensions.minTapTarget),
     );
 
     return Container(
@@ -406,9 +414,8 @@ class _MushafToolbar extends StatelessWidget {
           children: [
             IconButton.outlined(
               tooltip: AppStrings.mushafPrevPage,
-              visualDensity: VisualDensity.compact,
               onPressed: onPrevPage,
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              icon: const Icon(Icons.arrow_back_rounded, size: 20),
             ),
             OutlinedButton.icon(
               style: compactStyle,
@@ -420,9 +427,8 @@ class _MushafToolbar extends StatelessWidget {
             ),
             IconButton.outlined(
               tooltip: AppStrings.mushafNextPage,
-              visualDensity: VisualDensity.compact,
               onPressed: onNextPage,
-              icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
             ),
             Tooltip(
               message: AppStrings.mushafGoToBookmark,

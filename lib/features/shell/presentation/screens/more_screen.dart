@@ -113,12 +113,6 @@ class MoreScreen extends StatelessWidget {
           icon: Icons.palette_outlined,
           route: AppRoutes.designGallery,
         ),
-        const _MoreItem(
-          title: AppStrings.debugDataTitle,
-          subtitle: AppStrings.debugDataDesc,
-          icon: Icons.storage_rounded,
-          route: AppRoutes.debugData,
-        ),
       ],
     ];
 

@@ -114,7 +114,6 @@ class FloatingAudioBar extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                       IconButton(
                         tooltip: AppStrings.playerPrevSurah,
-                        visualDensity: VisualDensity.compact,
                         onPressed: () => cubit.moveSurah(-1),
                         icon: const Icon(Icons.skip_previous_rounded),
                       ),
@@ -122,14 +121,14 @@ class FloatingAudioBar extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           shape: const CircleBorder(),
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(40, 40),
-                          maximumSize: const Size(40, 40),
+                          minimumSize: const Size(48, 48),
+                          maximumSize: const Size(48, 48),
                         ),
                         onPressed: cubit.togglePlayback,
                         child: isBuffering
                             ? SizedBox(
-                                width: 18,
-                                height: 18,
+                                width: 20,
+                                height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   color: colors.forest,
@@ -143,19 +142,17 @@ class FloatingAudioBar extends StatelessWidget {
                                   state.playing
                                       ? Icons.pause_rounded
                                       : Icons.play_arrow_rounded,
-                                  size: 22,
+                                  size: 24,
                                 ),
                               ),
                       ),
                       IconButton(
                         tooltip: AppStrings.playerNextSurah,
-                        visualDensity: VisualDensity.compact,
                         onPressed: () => cubit.moveSurah(1),
                         icon: const Icon(Icons.skip_next_rounded),
                       ),
                       IconButton(
                         tooltip: AppStrings.playerExpand,
-                        visualDensity: VisualDensity.compact,
                         onPressed: () => showAudioPlayerSheet(context),
                         icon: const Icon(Icons.keyboard_arrow_up_rounded),
                       ),

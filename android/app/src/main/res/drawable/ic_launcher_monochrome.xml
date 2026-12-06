@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome adaptive icon silhouette: Ward 8-point Rub el Hizb star -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28 L61.5,38.5 L74.5,38.5 L70,51 L80,54 L70,57 L74.5,69.5 L61.5,69.5 L54,80 L46.5,69.5 L33.5,69.5 L38,57 L28,54 L38,51 L33.5,38.5 L46.5,38.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M54,42 A12,12 0 1,0 54,66 A12,12 0 1,0 54,42 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,49 L59,54 L54,59 L49,54 Z" />
+</vector>

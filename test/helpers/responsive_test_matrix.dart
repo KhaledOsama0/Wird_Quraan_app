@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -318,6 +319,7 @@ class TestFakeAudioEngine implements WardAudioEngine {
 /// Registers lightweight fake repositories and cubits in [getIt] for widget tests.
 Future<PrefsService> registerTestServiceLocator({
   Map<String, Object> initialPrefs = const {},
+  StaticDataLoader? staticDataLoader,
 }) async {
   await getIt.reset();
   SharedPreferences.setMockInitialValues(initialPrefs);
@@ -380,7 +382,9 @@ Future<PrefsService> registerTestServiceLocator({
       startCountdownTimer: false,
     )..init(),
   );
-  getIt.registerSingleton<StaticDataLoader>(StaticDataLoader());
+  getIt.registerSingleton<StaticDataLoader>(
+    staticDataLoader ?? StaticDataLoader(bundle: TestLocalAssetBundle()),
+  );
   getIt.registerSingleton<AzkarCubit>(
     AzkarCubit(
       staticDataLoader: getIt<StaticDataLoader>(),
@@ -416,6 +420,26 @@ Future<PrefsService> registerTestServiceLocator({
     ),
   );
   return prefsService;
+}
+
+class TestLocalAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final file = File(key);
+    if (file.existsSync()) {
+      return ByteData.sublistView(file.readAsBytesSync());
+    }
+    return rootBundle.load(key);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    final file = File(key);
+    if (file.existsSync()) {
+      return file.readAsStringSync();
+    }
+    return super.loadString(key, cache: cache);
+  }
 }
 
 class TestFakeRadioRepository implements RadioRepository {

@@ -35,9 +35,8 @@ abstract final class AppRoutes {
   static const String saved = '/more/saved';
   static const String downloads = '/more/downloads';
   static const String settings = '/more/settings';
+  static const String privacy = '/more/privacy';
 
   // Debug-only routes
   static const String designGallery = '/design-gallery';
-  // TODO(task-10): Remove temporary Task 2 data verification route.
-  static const String debugData = '/debug-data';
 }

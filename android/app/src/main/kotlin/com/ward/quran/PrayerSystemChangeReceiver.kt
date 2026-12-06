@@ -1,4 +1,4 @@
-package com.example.quran
+package com.ward.quran
 
 import android.content.BroadcastReceiver
 import android.content.Context

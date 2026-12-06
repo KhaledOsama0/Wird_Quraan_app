@@ -78,15 +78,6 @@ abstract final class AppStrings {
 
   // Design gallery
   static const String designGalleryTitle = 'معرض نظام التصميم';
-  // Temporary Task 2 debug screen strings
-  static const String debugDataTitle = 'اختبار طبقة البيانات والكاش';
-  static const String debugDataDesc =
-      'شاشة مؤقتة لاختبار جلب السور والمصحف والتفسير والتوقيتات والعمل دون إنترنت';
-  static const String debugDataFetchAll = 'جلب وتحديث البيانات';
-  static const String debugDataClearCache = 'مسح الكاش';
-  static const String debugDataCacheCleared = 'تم مسح الكاش المحلي.';
-  static const String debugDataFromCache = 'من الكاش المحلي';
-  static const String debugDataFromNetwork = 'من الشبكة';
   static const String galleryColorsTitle = 'لوحة الألوان';
   static const String galleryMushafTitle = 'نموذج صفحة المصحف';
   static const String galleryTypographyTitle = 'سُلّم الخطوط';
@@ -487,14 +478,26 @@ abstract final class AppStrings {
   static const String settingsPrivacyDesc =
       'بياناتك محفوظة محليًا بالكامل مع توثيق المصادر الشرعية والتقنية';
   static const String settingsVersionTitle = 'إصدار التطبيق';
-  static const String settingsVersionValue = 'وِرد · 0.1.0+1';
-  static const String privacyNoDataHeading = '١. عدم جمع البيانات الشخصية';
+  static const String settingsVersionValue = 'وِرد · 1.0.0+1';
+  static const String privacyScreenTitle = 'سياسة الخصوصية والمصادر المعتمدة';
+  static const String privacyBadgeLabel = 'الشفافية والخصوصية';
+  static const String privacyUpdatedLabel = 'آخر تحديث: ٢٠٢٦';
+  static const String privacyNoDataHeading = '١. عدم جمع البيانات الشخصية والتخزين المحلي';
   static const String privacyNoDataBody =
-      'تطبيق وِرد مجاني بالكامل ولا يطلب إنشاء حساب أو تسجيل دخول، ولا يحتوي على إعلانات أو أدوات تتبع إعلانية. جميع تفضيلاتك تُحفظ محليًا على جهازك فقط.';
-  static const String privacyLocationHeading = '٢. إذن الموقع الجغرافي والإشعارات';
+      'تطبيق وِرد مجاني بالكامل ولا يطلب إنشاء حساب أو تسجيل دخول، ولا يحتوي على إعلانات أو أدوات تتبع إعلانية. جميع تفضيلاتك (المظهر العام، حجم الخط، القارئ الافتراضي، السور المفضلة، الآيات المحفوظة، علامة القراءة، تقدم الأذكار، التسبيح، وخطة الختمة) تُحفظ محليًا على جهازك فقط.';
+  static const String privacyLocationHeading = '٢. إذن الموقع الجغرافي (حسب الطلب فقط)';
   static const String privacyLocationBody =
-      'لا يُطلب إذن الموقع تلقائيًا أبدًا؛ بل عند ضغطك على زر تحديد الموقع للقبلة أو المواقيت فقط. وتُجدول تنبيهات الأذان محليًا على جهازك.';
-  static const String privacySourcesHeading = '٣. المصادر الشرعية والتقنية المعتمدة';
+      'لا يُطلب إذن الوصول إلى موقعك الجغرافي تلقائيًا أبدًا؛ بل فقط عند ضغطك على زر «استخدم موقعي الحالي» أو «احسب اتجاه القبلة من موقعي». تُرسل الإحداثيات مباشرة إلى خادم AlAdhan API فقط لحساب مواقيت الصلاة واتجاه القبلة، ولا تُخزن على أي خادم خاص بنا.';
+  static const String privacyNotificationHeading = '٣. إذن الإشعارات والتنبيهات الدقيقة';
+  static const String privacyNotificationBody =
+      'يُستخدم إذن الإشعارات والمنبّهات الدقيقة — فقط بعد تفعيلك للتنبيهات — لجدولة تنبيهات الصلاة والأذان محليًا على جهازك للـ ٧ أيام القادمة للعمل حتى مع إغلاق التطبيق أو انقطاع الإنترنت.';
+  static const String privacyAudioHeading = '٤. بث التلاوات والإذاعات الإسلامية';
+  static const String privacyAudioBody =
+      'تُبث ملفات التلاوة الصوتية وتوقيتات الآيات وبث الإذاعات الإسلامية المباشرة مباشرة من خوادم MP3Quran، مع إمكانية تنزيل السور داخل مساحة التطبيق للاستماع دون إنترنت.';
+  static const String privacySourcesHeading = '٥. المصادر الشرعية والتقنية المعتمدة';
+  static const String privacyCacheHeading = '٦. العمل دون إنترنت والذاكرة المحلية';
+  static const String privacyCacheBody =
+      'يحفظ التطبيق نصوص القرآن الكريم وصفحات المصحف والتفسير الميسّر محليًا بشكل دائم بعد أول قراءة، كما يحفظ جدول مواقيت الصلاة الشهري بالكامل، وتبقى الأذكار والأدعية والسيرة النبوية والبودكاست مدمجة داخل التطبيق للعمل في وضع الطيران.';
 
   // Seerah, Podcasts & Radios (Task 9)
   static const String seerahHeroLabel = 'خير البشر ﷺ';
@@ -527,8 +530,8 @@ abstract final class AppStrings {
   static const String radioStationsError =
       'تعذر تحميل الإذاعات المباشرة حاليًا؛ يمكنك متابعة البودكاست أدناه.';
   static const String radioRetryBtn = 'إعادة المحاولة';
-  static const String radioPlayBtn = '▶ تشغيل الإذاعة';
-  static const String radioPauseBtn = '⏸ إيقاف مؤقت';
+  static const String radioPlayBtn = 'تشغيل الإذاعة';
+  static const String radioPauseBtn = 'إيقاف مؤقت';
   static const String radioStopBtn = 'إيقاف';
   static const String radioLiveBadge = 'بث مباشر ▶';
   static const String radioPlayingBadge = 'يعمل الآن';

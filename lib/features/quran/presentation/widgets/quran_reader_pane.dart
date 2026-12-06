@@ -48,9 +48,11 @@ class _QuranReaderPaneState extends State<QuranReaderPane> {
   final ScrollController _scrollController = ScrollController();
   final Map<int, GlobalKey> _ayahKeys = {};
   int _lastHandledScrollToken = -1;
+  int? _lastKeyedSurah;
 
   @override
   void dispose() {
+    _ayahKeys.clear();
     _scrollController.dispose();
     super.dispose();
   }
@@ -128,6 +130,10 @@ class _QuranReaderPaneState extends State<QuranReaderPane> {
       },
       listener: (context, state) {
         if (state is QuranReaderLoaded) {
+          if (_lastKeyedSurah != state.surah.number) {
+            _ayahKeys.clear();
+            _lastKeyedSurah = state.surah.number;
+          }
           if (state.translationWarning != null) {
             AppSnackBar.show(context, state.translationWarning!);
           }
@@ -472,18 +478,18 @@ class _SurahReaderHeader extends StatelessWidget {
     final surah = loaded.surah;
 
     final compactOutlinedStyle = OutlinedButton.styleFrom(
-      padding: const EdgeInsets.symmetric(
+      padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      minimumSize: const Size(0, 44),
+      minimumSize: const Size(0, AppDimensions.minTapTarget),
     );
     final compactFilledStyle = FilledButton.styleFrom(
-      padding: const EdgeInsets.symmetric(
+      padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      minimumSize: const Size(0, 44),
+      minimumSize: const Size(0, AppDimensions.minTapTarget),
     );
 
     return SectionCard(

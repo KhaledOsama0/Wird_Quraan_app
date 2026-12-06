@@ -167,7 +167,10 @@ class TasbeehScreen extends StatelessWidget {
                           // Large one-handed tap zone enclosing the progress ring
                           Semantics(
                             button: true,
+                            liveRegion: true,
                             label: AppStrings.tasbeehTapAreaHint,
+                            value:
+                                '${state.selectedDhikr} · ${arNum(state.count)} · ${state.targetSubtitle}',
                             child: Material(
                               color: c.paper,
                               borderRadius: AppRadius.largeAll,
