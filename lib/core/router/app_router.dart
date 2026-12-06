@@ -8,6 +8,9 @@ import '../../features/azkar/presentation/screens/azkar_screen.dart';
 import '../../features/debug_data/presentation/debug_data_screen.dart';
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/duas/presentation/screens/duas_screen.dart';
+import '../../features/home/presentation/cubit/home_cubit.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/khatma/presentation/screens/khatma_screen.dart';
 import '../../features/mushaf/presentation/screens/mushaf_screen.dart';
 import '../../features/prayer/presentation/screens/prayer_screen.dart';
 import '../../features/quran/presentation/screens/quran_reader_screen.dart';
@@ -17,6 +20,7 @@ import '../../features/quran/presentation/screens/saved_ayahs_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/more_screen.dart';
 import '../../features/shell/presentation/screens/placeholder_feature_screen.dart';
+import '../../features/stats/presentation/screens/stats_screen.dart';
 import '../../features/tasbeeh/presentation/screens/tasbeeh_screen.dart';
 import '../constants/app_strings.dart';
 import '../di/service_locator.dart';
@@ -76,6 +80,9 @@ abstract final class AppRouter {
               destinations: destinations,
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: (index) {
+                if (index == 0 && getIt.isRegistered<HomeCubit>()) {
+                  getIt<HomeCubit>().refreshReadingState();
+                }
                 navigationShell.goBranch(
                   index,
                   initialLocation: index == navigationShell.currentIndex,
@@ -90,14 +97,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.home,
-                  // TODO(task-8): Surface readingBookmark / lastRead resume hook
-                  // linking directly to AppRoutes.mushafLocation(...) or quranReaderLocation(...).
-                  builder: (context, state) => const PlaceholderFeatureScreen(
-                    title: AppStrings.navHome,
-                    subtitle: AppStrings.appTagline,
-                    icon: Icons.home_rounded,
-                    showBrandEmblem: true,
-                  ),
+                  builder: (context, state) => const HomeScreen(),
                 ),
               ],
             ),
@@ -212,21 +212,11 @@ abstract final class AppRouter {
                     ),
                     GoRoute(
                       path: 'khatma',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destKhatma,
-                        subtitle: AppStrings.destKhatmaDesc,
-                        icon: Icons.task_alt_rounded,
-                      ),
+                      builder: (context, state) => const KhatmaScreen(),
                     ),
                     GoRoute(
                       path: 'stats',
-                      builder: (context, state) =>
-                          const PlaceholderFeatureScreen(
-                        title: AppStrings.destStats,
-                        subtitle: AppStrings.destStatsDesc,
-                        icon: Icons.insights_rounded,
-                      ),
+                      builder: (context, state) => const StatsScreen(),
                     ),
                     GoRoute(
                       path: 'saved',

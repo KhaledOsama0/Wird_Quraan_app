@@ -115,6 +115,20 @@ class PrefsService {
   Future<void> setKhatmaProgress(KhatmaProgress progress) =>
       _prefs.setString(StorageKeys.khatma, jsonEncode(progress.toJson()));
 
+  Map<String, int> getKhatmaWeeklyHistory() {
+    final raw = _prefs.getString(StorageKeys.khatmaWeeklyHistory);
+    if (raw == null) return const {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  Future<void> setKhatmaWeeklyHistory(Map<String, int> history) =>
+      _prefs.setString(StorageKeys.khatmaWeeklyHistory, jsonEncode(history));
+
   // City (`ward_city_v2`)
   SavedCity getCity() {
     final raw = _prefs.getString(StorageKeys.city);

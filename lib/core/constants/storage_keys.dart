@@ -10,6 +10,7 @@ abstract final class StorageKeys {
   static const String adhkar = 'ward_adhkar_v2';
   static const String savedAyahs = 'ward_saved_ayahs_v2';
   static const String khatma = 'ward_khatma_v2';
+  static const String khatmaWeeklyHistory = 'ward_khatma_weekly_v1';
   static const String city = 'ward_city_v2';
   static const String prayerMethod = 'ward_prayer_method_v1';
   static const String prayerAsrMadhab = 'ward_prayer_madhab_v1';

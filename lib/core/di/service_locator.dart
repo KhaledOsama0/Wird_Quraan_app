@@ -9,6 +9,8 @@ import '../../features/audio/domain/ward_audio_engine.dart';
 import '../../features/audio/presentation/cubit/audio_cubit.dart';
 import '../../features/azkar/presentation/cubit/azkar_cubit.dart';
 import '../../features/duas/presentation/cubit/duas_cubit.dart';
+import '../../features/home/presentation/cubit/home_cubit.dart';
+import '../../features/khatma/presentation/cubit/khatma_cubit.dart';
 import '../../features/prayer/data/repositories/prayer_repository_impl.dart';
 import '../../features/prayer/data/services/adhan_preview_player.dart';
 import '../../features/prayer/data/services/flutter_prayer_notification_service.dart';
@@ -167,5 +169,16 @@ Future<void> setupServiceLocator({
   );
   getIt.registerLazySingleton<TasbeehCubit>(
     () => TasbeehCubit(prefsService: getIt<PrefsService>()),
+  );
+
+  // Home dashboard, Khatma & Stats (Task 8)
+  getIt.registerLazySingleton<KhatmaCubit>(
+    () => KhatmaCubit(prefsService: getIt<PrefsService>()),
+  );
+  getIt.registerLazySingleton<HomeCubit>(
+    () => HomeCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      prefsService: getIt<PrefsService>(),
+    )..init(),
   );
 }

@@ -412,4 +412,87 @@ abstract final class AppStrings {
   static const String tasbeehResetToast = 'تمت إعادة العداد.';
   static const String tasbeehNoteDisclaimer =
       'العداد للتذكير الشخصي، وليس عبادة محددة بعدد إلا ما ثبت به الدليل.';
+
+  // Home, Khatma, Stats & Expanded Settings (Task 8)
+  static const String homeGreetingMorning = 'صباح الخير والطاعة';
+  static const String homeGreetingEvening = 'مساء الخير والسكينة';
+  static const String homeHeroTitle = 'اجعل لقلبك وِردًا لا ينقطع.';
+  static const String homeHeroSubtitle =
+      'اقرأ المصحف الشريف، استمع لتلاوات خاشعة، حافظ على أذكارك، وتابع مواقيت الصلاة وختمتك في مساحة واحدة.';
+  static const String homeDailyVerseSectionLabel = 'آيةٌ تضيء يومك';
+  static const String homeDailyVerseNextBtn = 'آية أخرى ↻';
+  static const String homeContinueReadingTitle = 'استكمل القراءة';
+  static const String homeStartReadingHint = 'ابدأ تلاوتك اليومية من المصحف أو القارئ.';
+  static const String homeOpenReaderBtn = 'فتح القارئ';
+  static const String homeOpenMushafBtn = 'فتح المصحف';
+  static const String homeAzkarTodayTitle = 'أذكار اليوم';
+  static const String homeKhatmaTitle = 'تقدم الختمة';
+  static const String homeQuickActionsTitle = 'اختصارات سريعة';
+  static const String homeOpenAzkarBtn = 'تصفّح الأذكار';
+  static const String homeOpenKhatmaBtn = 'متابعة الختمة';
+  static const String homeOpenPrayerBtn = 'تفاصيل المواقيت والقبلة';
+
+  // Khatma
+  static const String khatmaHeroLabel = 'خطوة كل يوم';
+  static const String khatmaPageTitle = 'خطّة ختم القرآن';
+  static const String khatmaPageSubtitle =
+      'حدد المدة التي تناسبك، وسجّل صفحاتك اليومية بسهولة.';
+  static const String khatmaDurationPrompt = 'أريد ختم القرآن خلال';
+  static const String khatmaInputLabel = 'أو أدخل عدد الصفحات التي قرأتها';
+  static const String khatmaSaveProgressBtn = 'حفظ تقدمي';
+  static const String khatmaUndoBtn = 'تراجع عن آخر إضافة';
+  static const String khatmaResetBtn = 'بدء خطة جديدة';
+  static const String khatmaResetConfirmTitle = 'بدء خطة جديدة';
+  static const String khatmaResetConfirmBody =
+      'هل تريد بدء خطة ختمة جديدة وإعادة التقدم إلى صفر؟';
+  static const String khatmaResetConfirmAction = 'نعم، ابدأ من جديد';
+  static const String khatmaCancelAction = 'إلغاء';
+  static const String khatmaCompletedMsg =
+      'ما شاء الله، أتممت الختمة المسجلة! تقبّل الله منك، يمكنك بدء خطة جديدة.';
+  static const String khatmaSavedMsg =
+      'التقدم محفوظ على هذا الجهاز. أضف ما قرأته اليوم لمتابعة خطتك.';
+  static const String khatmaInvalidPagesToast =
+      'أدخل عددًا صحيحًا من الصفحات أكبر من صفر.';
+  static const String khatmaResetToast = 'بدأت خطة جديدة.';
+  static const String khatmaUndoToast = 'تم التراجع عن آخر إضافة.';
+  static const String khatmaQuickAdd1 = '+١ صفحة';
+  static const String khatmaQuickAdd5 = '+٥ صفحات';
+  static const String khatmaQuickAdd10 = '+حزب (١٠)';
+  static const String khatmaQuickAdd20 = '+جزء (٢٠)';
+
+  // Stats
+  static const String statsHeroLabel = 'رحلتك مع وِرد';
+  static const String statsPageTitle = 'ملخص إنجازك';
+  static const String statsPageSubtitle =
+      'ملخص محلي محفوظ على هذا الجهاز دون الحاجة لتسجيل حساب.';
+  static const String statsSavedAyahsLabel = 'آية محفوظة';
+  static const String statsKhatmaPagesLabel = 'صفحة في خطة الختمة';
+  static const String statsFavoriteSurahsLabel = 'سورة مفضلة';
+  static const String statsKhatmaDaysLabel = 'مدة خطة الختمة';
+  static const String statsAzkarDoneLabel = 'أذكار اليوم المكتملة';
+  static const String statsTasbeehTotalLabel = 'إجمالي التسبيحات';
+  static const String statsWeeklyTitle = 'نشاط الختمة خلال ٧ أيام';
+  static const String statsWeeklyEmpty = 'سجّل صفحاتك في خطة الختمة ليظهر نشاط الأسبوع هنا.';
+  static const String statsReadingStatusTitle = 'موضع القراءة الحالي';
+
+  // Expanded Settings
+  static const String settingsMushafFontTitle = 'حجم خط المصحف';
+  static const String settingsReciterDefaultTitle = 'القارئ الافتراضي للتلاوة';
+  static const String settingsShowTafsirLabel = 'إظهار التفسير الميسّر تلقائيًا عند اختيار الآية';
+  static const String settingsTranslationLabel = 'ترجمة معاني القرآن';
+  static const String settingsPrayerEntryTitle = 'إعدادات الصلاة والأذان والقبلة';
+  static const String settingsPrayerEntryDesc =
+      'تحديد المدينة وطريقة الحساب ومذهب العصر وأصوات الأذان';
+  static const String settingsPrivacyTitle = 'سياسة الخصوصية والمصادر المعتمدة';
+  static const String settingsPrivacyDesc =
+      'بياناتك محفوظة محليًا بالكامل مع توثيق المصادر الشرعية والتقنية';
+  static const String settingsVersionTitle = 'إصدار التطبيق';
+  static const String settingsVersionValue = 'وِرد · 0.1.0+1';
+  static const String privacyNoDataHeading = '١. عدم جمع البيانات الشخصية';
+  static const String privacyNoDataBody =
+      'تطبيق وِرد مجاني بالكامل ولا يطلب إنشاء حساب أو تسجيل دخول، ولا يحتوي على إعلانات أو أدوات تتبع إعلانية. جميع تفضيلاتك تُحفظ محليًا على جهازك فقط.';
+  static const String privacyLocationHeading = '٢. إذن الموقع الجغرافي والإشعارات';
+  static const String privacyLocationBody =
+      'لا يُطلب إذن الموقع تلقائيًا أبدًا؛ بل عند ضغطك على زر تحديد الموقع للقبلة أو المواقيت فقط. وتُجدول تنبيهات الأذان محليًا على جهازك.';
+  static const String privacySourcesHeading = '٣. المصادر الشرعية والتقنية المعتمدة';
 }

@@ -64,4 +64,25 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
     final clamped = size.clamp(minMushafFontSize, maxMushafFontSize).toDouble();
     return _prefs.setDouble(StorageKeys.mushafFont, clamped);
   }
+
+  @override
+  String loadDefaultReciter() => _prefs.getString(StorageKeys.reciter) ?? 'afs';
+
+  @override
+  Future<void> saveDefaultReciter(String reciterId) =>
+      _prefs.setString(StorageKeys.reciter, reciterId);
+
+  @override
+  bool loadShowTafsir() => _prefs.getBool(StorageKeys.showTafsir) ?? false;
+
+  @override
+  Future<void> saveShowTafsir(bool show) =>
+      _prefs.setBool(StorageKeys.showTafsir, show);
+
+  @override
+  String loadTranslation() => _prefs.getString(StorageKeys.translation) ?? '';
+
+  @override
+  Future<void> saveTranslation(String edition) =>
+      _prefs.setString(StorageKeys.translation, edition);
 }

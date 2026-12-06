@@ -10,4 +10,13 @@ abstract interface class SettingsRepository {
 
   double loadMushafFontSize();
   Future<void> saveMushafFontSize(double size);
+
+  String loadDefaultReciter();
+  Future<void> saveDefaultReciter(String reciterId);
+
+  bool loadShowTafsir();
+  Future<void> saveShowTafsir(bool show);
+
+  String loadTranslation();
+  Future<void> saveTranslation(String edition);
 }

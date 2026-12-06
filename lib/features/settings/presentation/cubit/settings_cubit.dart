@@ -13,6 +13,9 @@ class SettingsCubit extends Cubit<SettingsState> {
             themeMode: _repository.loadThemeMode(),
             quranFontSize: _repository.loadQuranFontSize(),
             mushafFontSize: _repository.loadMushafFontSize(),
+            defaultReciter: _repository.loadDefaultReciter(),
+            showTafsir: _repository.loadShowTafsir(),
+            translationEdition: _repository.loadTranslation(),
           ),
         );
 
@@ -66,5 +69,26 @@ class SettingsCubit extends Cubit<SettingsState> {
     if (state.mushafFontSize == clamped) return;
     emit(state.copyWith(mushafFontSize: clamped));
     await _repository.saveMushafFontSize(clamped);
+  }
+
+  Future<void> resetMushafFont() =>
+      setMushafFontSize(SharedPrefsSettingsRepository.defaultMushafFontSize);
+
+  Future<void> setDefaultReciter(String reciterId) async {
+    if (state.defaultReciter == reciterId) return;
+    emit(state.copyWith(defaultReciter: reciterId));
+    await _repository.saveDefaultReciter(reciterId);
+  }
+
+  Future<void> setShowTafsir(bool show) async {
+    if (state.showTafsir == show) return;
+    emit(state.copyWith(showTafsir: show));
+    await _repository.saveShowTafsir(show);
+  }
+
+  Future<void> setTranslationEdition(String edition) async {
+    if (state.translationEdition == edition) return;
+    emit(state.copyWith(translationEdition: edition));
+    await _repository.saveTranslation(edition);
   }
 }

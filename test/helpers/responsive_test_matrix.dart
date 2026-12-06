@@ -22,6 +22,8 @@ import 'package:quran/features/audio/domain/ward_audio_engine.dart';
 import 'package:quran/features/audio/presentation/cubit/audio_cubit.dart';
 import 'package:quran/features/azkar/presentation/cubit/azkar_cubit.dart';
 import 'package:quran/features/duas/presentation/cubit/duas_cubit.dart';
+import 'package:quran/features/home/presentation/cubit/home_cubit.dart';
+import 'package:quran/features/khatma/presentation/cubit/khatma_cubit.dart';
 import 'package:quran/features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import 'package:quran/features/prayer/data/local/adhan_local_calculator.dart';
 import 'package:quran/features/prayer/data/services/adhan_preview_player.dart';
@@ -376,6 +378,15 @@ Future<PrefsService> registerTestServiceLocator({
   getIt.registerSingleton<TasbeehCubit>(
     TasbeehCubit(prefsService: prefsService),
   );
+  getIt.registerSingleton<KhatmaCubit>(
+    KhatmaCubit(prefsService: prefsService),
+  );
+  getIt.registerSingleton<HomeCubit>(
+    HomeCubit(
+      staticDataLoader: getIt<StaticDataLoader>(),
+      prefsService: prefsService,
+    )..init(),
+  );
   return prefsService;
 }
 
@@ -601,6 +612,8 @@ Future<void> expectRouteCleanAcrossMatrix(
     await seedPrefs(prefs);
     getIt<SavedAyahsCubit>().reload();
     getIt<SurahIndexCubit>().refreshPrefs();
+    getIt<KhatmaCubit>().reload();
+    getIt<HomeCubit>().refreshReadingState();
   }
 
   await expectNoOverflowAcrossMatrix(
@@ -624,6 +637,8 @@ Widget wrapWithWardTheme({
   PrayerCubit? prayerCubit,
   AzkarCubit? azkarCubit,
   TasbeehCubit? tasbeehCubit,
+  KhatmaCubit? khatmaCubit,
+  HomeCubit? homeCubit,
 }) {
   final providers = <BlocProvider>[
     if (settingsCubit != null)
@@ -654,6 +669,14 @@ Widget wrapWithWardTheme({
       BlocProvider<TasbeehCubit>.value(value: tasbeehCubit)
     else if (getIt.isRegistered<TasbeehCubit>())
       BlocProvider<TasbeehCubit>.value(value: getIt<TasbeehCubit>()),
+    if (khatmaCubit != null)
+      BlocProvider<KhatmaCubit>.value(value: khatmaCubit)
+    else if (getIt.isRegistered<KhatmaCubit>())
+      BlocProvider<KhatmaCubit>.value(value: getIt<KhatmaCubit>()),
+    if (homeCubit != null)
+      BlocProvider<HomeCubit>.value(value: homeCubit)
+    else if (getIt.isRegistered<HomeCubit>())
+      BlocProvider<HomeCubit>.value(value: getIt<HomeCubit>()),
   ];
 
   final app = MaterialApp(
